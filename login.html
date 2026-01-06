@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Login | Digital Campus CRM</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+
+        :root {
+            --primary-green: #059669;
+            --lite-green: #e6ffe6;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, var(--lite-green) 100%);
+            min-height: 100vh;
+        }
+
+        /* Hover Effects for Role Selection */
+        .login-role-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .login-role-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary-green);
+            box-shadow: 0 15px 30px -5px rgba(5, 150, 105, 0.2);
+            background-color: white !important;
+        }
+
+        /* Standard Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade { animation: fadeInUp 0.6s ease-out forwards; }
+        .step-hidden { display: none; }
+
+        .glass-login-form {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border-radius: 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        /* Success Popup Styles */
+        #loginSuccessModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .popup-content {
+            background: white;
+            padding: 3rem;
+            border-radius: 2.5rem;
+            text-align: center;
+            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            max-width: 450px;
+            border-bottom: 8px solid var(--primary-green);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <div class="container mb-4">
+        <a href="index.html" class="btn btn-outline-success rounded-pill px-4 fw-bold">
+            <i class="fas fa-arrow-left me-2"></i> Back to Home
+        </a>
+    </div>
+
+    <div class="container text-center mb-10 animate-fade">
+        <h1 class="text-4xl font-extrabold text-green-800">Secure Access Portal</h1>
+        <p class="text-gray-600 mt-2">Please select your role to proceed to your dedicated dashboard login.</p>
+    </div>
+
+    <div id="loginRoleGrid" class="container max-w-5xl animate-fade" style="animation-delay: 0.2s;">
+        <div class="row g-4 justify-content-center">
+            <div class="col-6 col-md-3"><div onclick="initLogin('principal')" class="login-role-card bg-white p-4 text-center rounded-3xl shadow-sm"><i class="fas fa-user-shield text-4xl text-green-600 mb-3"></i><h5 class="font-bold">Principal</h5></div></div>
+            <div class="col-6 col-md-3"><div onclick="initLogin('hod')" class="login-role-card bg-white p-4 text-center rounded-3xl shadow-sm"><i class="fas fa-id-card-alt text-4xl text-blue-600 mb-3"></i><h5 class="font-bold">HOD</h5></div></div>
+            <div class="col-6 col-md-3"><div onclick="initLogin('staff')" class="login-role-card bg-white p-4 text-center rounded-3xl shadow-sm"><i class="fas fa-chalkboard-user text-4xl text-purple-600 mb-3"></i><h5 class="font-bold">Staff</h5></div></div>
+            <div class="col-6 col-md-3"><div onclick="initLogin('student')" class="login-role-card bg-white p-4 text-center rounded-3xl shadow-sm"><i class="fas fa-user-graduate text-4xl text-pink-600 mb-3"></i><h5 class="font-bold">Student</h5></div></div>
+            <div class="col-6 col-md-3"><div onclick="initLogin('clark')" class="login-role-card bg-white p-4 text-center rounded-3xl shadow-sm"><i class="fas fa-wallet text-4xl text-orange-500 mb-3"></i><h5 class="font-bold">Clark</h5></div></div>
+            <div class="col-6 col-md-3"><div onclick="initLogin('office')" class="login-role-card bg-white p-4 text-center rounded-3xl shadow-sm"><i class="fas fa-headset text-4xl text-indigo-600 mb-3"></i><h5 class="font-bold">Office Staff</h5></div></div>
+            <div class="col-6 col-md-3"><div onclick="initLogin('canteen')" class="login-role-card bg-white p-4 text-center rounded-3xl shadow-sm"><i class="fas fa-hamburger text-4xl text-yellow-600 mb-3"></i><h5 class="font-bold">Canteen</h5></div></div>
+            <div class="col-6 col-md-3"><div onclick="initLogin('library')" class="login-role-card bg-white p-4 text-center rounded-3xl shadow-sm"><i class="fas fa-book-open text-4xl text-teal-600 mb-3"></i><h5 class="font-bold">Library</h5></div></div>
+            <div class="col-6 col-md-3"><div onclick="initLogin('lab')" class="login-role-card bg-white p-4 text-center rounded-3xl shadow-sm"><i class="fas fa-microscope text-4xl text-red-500 mb-3"></i><h5 class="font-bold">Lab Staff</h5></div></div>
+            <div class="col-6 col-md-3"><div onclick="initLogin('attendance')" class="login-role-card bg-white p-4 text-center rounded-3xl shadow-sm"><i class="fas fa-fingerprint text-4xl text-cyan-600 mb-3"></i><h5 class="font-bold">Attendance</h5></div></div>
+        </div>
+    </div>
+
+    <div id="loginFormSection" class="container max-w-md step-hidden animate-fade">
+        <div class="glass-login-form p-8 md:p-10 shadow-2xl">
+            <button onclick="backToRoles()" class="text-green-600 font-bold mb-4 hover:underline">
+                <i class="fas fa-chevron-left me-2"></i> Switch Role
+            </button>
+            <h2 id="loginTitle" class="text-3xl font-extrabold text-gray-800 mb-2 text-uppercase">Login</h2>
+            <p class="text-muted mb-6">Enter your credentials to access your portal.</p>
+            
+            <form onsubmit="handleLogin(event)">
+                <div class="mb-4" id="idFieldContainer">
+                    </div>
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="fas fa-lock text-muted"></i></span>
+                        <input type="password" class="form-control p-3 border-start-0" placeholder="••••••••" required>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="remember">
+                        <label class="form-check-label text-sm" for="remember">Remember me</label>
+                    </div>
+                    <a href="#" class="text-green-600 text-sm fw-bold hover:underline">Forgot Password?</a>
+                </div>
+                <button type="submit" class="btn btn-success w-100 rounded-pill p-3 fw-bold shadow-lg">
+                    Sign In to Dashboard
+                </button>
+            </form>
+            <p class="text-center mt-4 text-sm">Don't have an account? <a href="register.html" class="text-green-600 fw-bold underline">Register Here</a></p>
+        </div>
+    </div>
+
+    <div id="loginSuccessModal">
+        <div class="popup-content">
+            <div class="mb-4">
+                <div class="bg-green-100 text-green-600 rounded-circle d-inline-flex p-4 shadow-sm animate-bounce">
+                    <i class="fas fa-shield-check fa-4x"></i>
+                </div>
+            </div>
+            <h2 class="fw-bold text-dark mb-2">Verified Successfully!</h2>
+            <p class="text-muted mb-4">Welcome back! Your dashboard is ready for use.</p>
+            <div class="spinner-border text-success" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 text-sm text-success fw-bold">Redirecting to Dashboard...</p>
+        </div>
+    </div>
+
+    <script>
+        // Track the current role globally
+        let currentRole = "";
+
+        const loginMethods = {
+            student: '<label class="form-label fw-bold">Register Number</label><input type="text" class="form-control p-3" placeholder="e.g. 35524P08001" required>',
+            principal: '<label class="form-label fw-bold">Admin Email / License ID</label><input type="text" class="form-control p-3" placeholder="principal@college.edu" required>',
+            hod: '<label class="form-label fw-bold">Staff ID / Dept. Code</label><input type="text" class="form-control p-3" placeholder="HOD-CA-01" required>',
+            staff: '<label class="form-label fw-bold">Faculty ID</label><input type="text" class="form-control p-3" placeholder="FAC-2025-05" required>',
+            clark: '<label class="form-label fw-bold">Employee ID (Accounts)</label><input type="text" class="form-control p-3" placeholder="CLK-ACC-01" required>',
+            office: '<label class="form-label fw-bold">Office Staff ID</label><input type="text" class="form-control p-3" placeholder="OFF-STF-09" required>',
+            library: '<label class="form-label fw-bold">Librarian Code</label><input type="text" class="form-control p-3" placeholder="LIB-ADMIN" required>',
+            canteen: '<label class="form-label fw-bold">Canteen Staff ID</label><input type="text" class="form-control p-3" placeholder="CAN-STAFF-02" required>',
+            lab: '<label class="form-label fw-bold">Lab Assistant ID</label><input type="text" class="form-control p-3" placeholder="LAB-TEC-11" required>',
+            attendance: '<label class="form-label fw-bold">Clerk ID (Attendance)</label><input type="text" class="form-control p-3" placeholder="ATT-CLK-01" required>'
+        };
+
+        // Mapping roles to their dashboard filenames 
+        const dashboardRoutes = {
+            principal: "princedash.html",
+            hod: "hoddash.html",
+            staff: "staffdash.html",
+            student: "studentdash.html",
+            clark: "clarkdash.html",
+            office: "frontofficedash.html",
+            library: "librarydash.html",
+            canteen: "canteendash.html",
+            lab: "labdash.html",
+            attendance: "attendancedash.html"
+        };
+
+        function initLogin(role) {
+            currentRole = role; // Store chosen role
+            document.getElementById('loginRoleGrid').classList.add('step-hidden');
+            document.getElementById('loginFormSection').classList.remove('step-hidden');
+            
+            document.getElementById('loginTitle').innerText = role.toUpperCase() + ' PORTAL';
+            document.getElementById('idFieldContainer').innerHTML = loginMethods[role];
+            window.scrollTo(0, 0);
+        }
+
+        function backToRoles() {
+            document.getElementById('loginRoleGrid').classList.remove('step-hidden');
+            document.getElementById('loginFormSection').classList.add('step-hidden');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            // Show Success Popup
+            document.getElementById('loginSuccessModal').style.display = 'flex';
+            
+            // Redirect to the correct dashboard after 3 seconds [cite: 1774]
+            const targetDashboard = dashboardRoutes[currentRole] || "index.html";
+            setTimeout(() => {
+                window.location.href = targetDashboard;
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

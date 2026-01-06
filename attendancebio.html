@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio-Metric Sync | Attendance Hub | Digital Campus CRM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --lite-green: #f0fdf4;
+            --deep-green: #166534;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 80px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--lite-green);
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* Theme Logic */
+        body.dark-mode { background-color: #0f172a; color: #f8fafc; }
+        .dark-mode .sidebar, .dark-mode .topbar, .dark-mode .card, .dark-mode .modal-content, .dark-mode .list-group-item {
+            background-color: #1e293b !important; color: white !important; border-color: #334155 !important;
+        }
+        .dark-mode .menu-item { color: #94a3b8; }
+        .dark-mode .menu-item:hover, .dark-mode .menu-item.active { background-color: #334155; color: #4ade80; }
+        .dark-mode .bg-gray-50, .dark-mode .bg-blue-50, .dark-mode .bg-red-50 { background-color: #111827 !important; border-color: #334155 !important; }
+
+        /* Sidebar Alignment & Mobile Responsive Logic */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            background-color: white;
+            z-index: 1100;
+            transition: var(--transition);
+            box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+        }
+
+        @media (max-width: 991px) {
+            .sidebar { left: calc(-1 * var(--sidebar-width)); }
+            .sidebar.mobile-show { left: 0; }
+            .main-content { margin-left: 0 !important; }
+            .sidebar-overlay {
+                display: none; position: fixed; inset: 0;
+                background: rgba(0,0,0,0.5); z-index: 1050;
+            }
+            .sidebar-overlay.active { display: block; }
+        }
+
+        .sidebar.collapsed { width: var(--sidebar-collapsed-width); }
+        .sidebar.collapsed .menu-text, .sidebar.collapsed .logo-text { display: none; }
+
+        .menu-item {
+            display: flex; align-items: center; padding: 12px 20px;
+            color: #64748b; text-decoration: none; transition: var(--transition);
+            border-radius: 8px; margin: 4px 12px; font-size: 1rem; font-weight: 700;
+        }
+        .menu-item.active { background-color: #dcfce7; color: var(--deep-green); }
+
+        .main-content { margin-left: var(--sidebar-width); transition: var(--transition); min-height: 100vh; }
+        .main-content.expanded { margin-left: var(--sidebar-collapsed-width); }
+
+        .topbar {
+            height: 70px; background: white; display: flex; align-items: center;
+            justify-content: space-between; padding: 0 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            position: sticky; top: 0; z-index: 999;
+        }
+        @media (min-width: 768px) { .topbar { padding: 0 30px; } }
+
+        /* Bio-Metric UI */
+        .device-card { border: none; border-radius: 24px; transition: var(--transition); height: 100%; }
+        .device-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.08); }
+        
+        .indicator { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .online { background: #22c55e; box-shadow: 0 0 10px #22c55e88; }
+        .offline { background: #ef4444; }
+
+        /* --- MOBILE RESPONSIVE TABLE FIX --- */
+        @media (max-width: 767px) {
+            .responsive-table-container thead { display: none; }
+            .responsive-table-container td {
+                display: block;
+                text-align: right;
+                padding-left: 50%;
+                position: relative;
+                border-bottom: 1px solid #f1f5f9;
+                min-height: 45px;
+                padding-top: 12px;
+            }
+            .responsive-table-container td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 15px;
+                width: 45%;
+                text-align: left;
+                font-weight: 700;
+                color: #64748b;
+                font-size: 0.7rem;
+                text-transform: uppercase;
+            }
+            .device-row {
+                display: block;
+                margin-bottom: 20px;
+                border: 1px solid #e2e8f0;
+                border-radius: 20px;
+                background: white;
+                overflow: hidden;
+            }
+            .dark-mode .device-row { background: #1e293b; border-color: #334155; }
+            .flex-mobile-end { justify-content: flex-end; display: flex; }
+        }
+
+        .notif-bell { animation: ring 4s infinite; transform-origin: 50% 4px; }
+        @keyframes ring { 0%, 100% {transform: rotate(0)} 1%, 3%, 5% {transform: rotate(30deg)} 2%, 4%, 6% {transform: rotate(-28deg)} }
+    </style>
+</head>
+<body id="body">
+
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="p-4 flex items-center mb-4">
+            <div class="bg-green-700 text-white p-2 rounded-lg flex items-center justify-center" style="min-width: 40px;">
+                <i class="fas fa-fingerprint text-xl"></i>
+            </div>
+            <span class="logo-text font-bold text-xl ml-3 text-green-900 uppercase tracking-tight">Attendance Hub</span>
+        </div>
+        <nav>
+            <a href="attendancedash.html" class="menu-item"><i class="fas fa-th-large w-6 text-xl"></i><span class="menu-text ml-3">Dashboard</span></a>
+            <a href="attendancemarket.html" class="menu-item"><i class="fas fa-users-cog w-6 text-xl"></i><span class="menu-text ml-3">Bulk Marking Tool</span></a>
+            <a href="attendancereport.html" class="menu-item"><i class="fas fa-file-alt w-6 text-xl"></i><span class="menu-text ml-3">Attendance Reports</span></a>
+            <a href="attendanceleave.html" class="menu-item"><i class="fas fa-calendar-minus w-6 text-xl"></i><span class="menu-text ml-3">Leave Request Mgt</span></a>
+            <a href="attendancebio.html" class="menu-item active"><i class="fas fa-sync-alt w-6 text-xl"></i><span class="menu-text ml-3">Bio-metric Sync</span></a>
+        </nav>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        
+        <header class="topbar">
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleSidebar()" class="text-gray-500 hover:text-green-600 text-xl p-2"><i class="fas fa-bars"></i></button>
+                <div class="hidden md:flex items-center bg-gray-100 rounded-full px-4 py-2">
+                    <i class="fas fa-search text-gray-400"></i>
+                    <input type="text" placeholder="Search device IP..." class="bg-transparent border-none outline-none ml-2 text-sm w-48 lg:w-64">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleFullScreen()" class="hidden sm:block text-gray-500 hover:text-green-600 p-2"><i class="fas fa-expand"></i></button>
+                <div class="dropdown">
+                    <button class="relative text-gray-500 hover:text-green-600 p-2" data-bs-toggle="dropdown"><i class="fas fa-bell notif-bell"></i><span class="badge rounded-pill bg-danger absolute top-1 right-1 text-[8px]">1</span></button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-3 animate__animated animate__fadeIn" style="width: 250px; border-radius: 1rem;">
+                        <li class="p-2 border-b font-bold text-green-800 text-xs">Sync Notice</li>
+                        <li class="text-[10px] py-2">Device 'Gate-02' conflicts reported.</li>
+                    </ul>
+                </div>
+                <button onclick="toggleTheme()" class="p-2 text-gray-500 hover:text-green-600"><i class="fas fa-moon" id="themeIcon"></i></button>
+
+                <div class="dropdown">
+                    <button class="flex items-center gap-2 border-l ps-2 md:ps-4" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name=Sync+Admin&background=16a34a&color=fff" class="w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-green-500">
+                        <div class="text-left hidden sm:block">
+                            <p class="text-sm font-bold m-0 leading-none">Sync Manager</p>
+                            <small class="text-gray-400 text-[10px]">Integration</small>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+                        <li><a class="dropdown-item rounded text-sm" href="attendprofile.html">Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded text-danger font-bold text-sm" href="logout.html">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-6">
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-8 gap-4">
+                <div class="animate__animated animate__fadeInLeft">
+                    <h2 class="text-2xl font-bold text-gray-800">Bio-metric Systems</h2>
+                    <p class="text-gray-500 text-sm">Interface with terminals and resolve data mapping conflicts.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 animate__animated animate__fadeInRight w-full md:w-auto">
+                    <button onclick="openConfigModal()" class="btn btn-outline-primary rounded-pill px-4 font-bold border-2 text-sm flex-grow sm:flex-grow-0">
+                        <i class="fas fa-clock mr-1"></i> Sync Schedule
+                    </button>
+                    <button onclick="openDeviceModal()" class="btn btn-primary rounded-pill px-4 shadow-lg font-bold text-sm flex-grow sm:flex-grow-0">
+                        <i class="fas fa-plus-circle mr-1"></i> Connect Device
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-8">
+                <div class="col-12 col-lg-8">
+                    <div class="card device-card p-2 md:p-5 bg-white shadow-sm animate__animated animate__fadeInLeft h-full">
+                        <h5 class="font-bold text-blue-900 p-3 mb-2 text-sm md:text-base"><i class="fas fa-network-wired mr-1"></i> Integration Points</h5>
+                        <div class="responsive-table-container">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-gray-50 text-[10px] uppercase text-gray-400 font-black">
+                                    <tr>
+                                        <th class="ps-4">Terminal Name</th>
+                                        <th>IP Address</th>
+                                        <th>Status</th>
+                                        <th>Last Transfer</th>
+                                        <th class="text-center">Signal</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm">
+                                    <tr class="device-row">
+                                        <td data-label="Terminal" class="ps-4 font-bold text-gray-800">Main Entrance (Face ID)</td>
+                                        <td data-label="IP Address" class="font-mono text-xs text-gray-500">192.168.1.104</td>
+                                        <td data-label="Status">
+                                            <div class="flex-mobile-end flex items-center">
+                                                <span class="indicator online"></span><span class="text-[10px] font-black text-green-600 uppercase">Online</span>
+                                            </div>
+                                        </td>
+                                        <td data-label="Last Transfer" class="text-gray-500">Today, 09:15 AM</td>
+                                        <td data-label="Signal" class="text-center">
+                                            <i class="fas fa-signal text-green-500 flex-mobile-end"></i>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                    <div class="card device-card p-4 md:p-5 bg-white shadow-sm animate__animated animate__fadeInRight text-center">
+                        <i class="fas fa-file-import text-4xl text-blue-200 mb-3"></i>
+                        <h5 class="font-bold text-gray-800 text-sm md:text-base">Manual Import</h5>
+                        <p class="text-[11px] text-gray-400 mb-6">Upload terminal log files (.dat, .csv).</p>
+                        <button onclick="openUploadModal()" class="btn btn-dark w-full rounded-pill py-2.5 font-bold text-xs uppercase shadow">Upload File</button>
+                        <div class="mt-4 p-3 bg-gray-50 rounded-2xl border border-dashed">
+                            <p class="text-[9px] font-black text-gray-400 uppercase mb-1">Auto-Sync</p>
+                            <p class="text-[11px] font-black text-green-600 m-0 uppercase">Next: 12:00 PM</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-md-6">
+                    <div class="card device-card p-4 md:p-5 bg-white shadow-sm animate__animated animate__fadeInUp">
+                        <div class="flex justify-between items-center mb-4">
+                            <h5 class="font-bold text-red-700 m-0 text-sm md:text-base"><i class="fas fa-exclamation-triangle mr-1"></i> Data Conflict</h5>
+                            <span class="badge bg-red-100 text-red-600 rounded-pill px-3 text-[9px] font-black">5 ERRORS</span>
+                        </div>
+                        <div class="p-3 border-start border-4 border-red-400 bg-red-50 rounded-r-2xl flex justify-between items-center">
+                            <div class="text-left">
+                                <p class="text-xs font-bold m-0 text-gray-800">ID: 80101 Unmapped</p>
+                                <small class="text-[9px] text-gray-500 font-bold uppercase">Main Gate | 08:12 AM</small>
+                            </div>
+                            <button onclick="openConflictTool()" class="btn btn-xs btn-danger rounded-pill px-3 font-black text-[9px]">RESOLVE</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <div class="card device-card p-4 md:p-5 bg-white shadow-sm animate__animated animate__fadeInUp" style="animation-delay: 0.1s;">
+                        <div class="flex justify-between items-center mb-4">
+                            <h5 class="font-bold text-blue-900 m-0 text-sm md:text-base"><i class="fas fa-id-card-alt mr-1"></i> User Mapping</h5>
+                            <button onclick="triggerPopup('Loading...')" class="text-blue-600 font-black text-[10px] uppercase">Update</button>
+                        </div>
+                        <div class="p-4 bg-blue-50 rounded-3xl border border-blue-100">
+                            <div class="flex gap-4 justify-center items-center">
+                                <div class="text-center"><p class="text-[9px] font-black text-gray-400 uppercase">External</p><p class="text-xs font-black text-gray-800 m-0">99281</p></div>
+                                <i class="fas fa-exchange-alt text-blue-300"></i>
+                                <div class="text-center"><p class="text-[9px] font-black text-gray-400 uppercase">Roll No</p><p class="text-xs font-black text-gray-800 m-0">MCA-08010</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal fade" id="deviceModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered px-3">
+            <div class="modal-content rounded-3xl border-0 shadow-2xl">
+                <div class="modal-header border-0 pb-0"><h5 class="modal-title font-black text-blue-800">Terminal Setup</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body p-4">
+                    <form id="deviceForm" class="space-y-4">
+                        <input type="text" placeholder="Terminal Name" class="form-control rounded-pill p-3 text-sm bg-gray-50 border-0 font-bold" required>
+                        <input type="text" placeholder="IP Address" class="form-control rounded-pill p-3 text-sm bg-gray-50 border-0 font-bold" required>
+                        <button type="submit" class="btn btn-primary w-full rounded-pill p-3 font-black uppercase tracking-widest shadow-lg">Initiate Handshake</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="uploadModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered px-3">
+            <div class="modal-content rounded-3xl border-0 shadow-2xl">
+                <div class="modal-header border-0 pb-0"><h5 class="modal-title font-black text-gray-800">Log Upload</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body p-4">
+                    <div class="border-2 border-dashed rounded-3xl p-8 text-center bg-gray-50 mb-4 cursor-pointer">
+                        <i class="fas fa-file-upload text-3xl text-gray-300 mb-2"></i>
+                        <p class="text-[10px] font-black text-gray-400 uppercase">TAP TO BROWSE</p>
+                    </div>
+                    <button onclick="triggerPopup('Processing...')" class="btn btn-dark w-full rounded-pill py-3 font-black uppercase text-xs shadow-lg">Process Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="configModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered px-3">
+            <div class="modal-content rounded-3xl border-0 shadow-2xl">
+                <div class="modal-header border-0 pb-0"><h5 class="modal-title font-black text-green-800">Sync Config</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body p-4">
+                    <form id="configForm" class="space-y-4">
+                        <select class="form-select rounded-pill p-3 text-sm bg-gray-50 border-0 font-black">
+                            <option>Every 15 Minutes</option>
+                            <option>Every 1 Hour</option>
+                        </select>
+                        <button type="submit" class="btn btn-success w-full rounded-pill p-3 font-black uppercase tracking-widest shadow-lg">Save Settings</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="customAlert" class="alert alert-success shadow-2xl animate__animated fixed top-5 right-5 z-[2000] hidden" style="border-radius: 1rem; border-left: 5px solid #16a34a;">
+        <div class="flex items-center gap-3"><i class="fas fa-check-circle text-xl"></i><span id="alertMsg" class="font-black text-sm"></span></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const overlay = document.getElementById('overlay');
+            if (window.innerWidth <= 991) {
+                sidebar.classList.toggle('mobile-show');
+                overlay.classList.toggle('active');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 991) {
+                document.getElementById('sidebar').classList.remove('mobile-show');
+                document.getElementById('overlay').classList.remove('active');
+            }
+        });
+
+        function toggleTheme() {
+            const body = document.getElementById('body');
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('dark-mode');
+            icon.className = body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
+            triggerPopup(body.classList.contains('dark-mode') ? 'Dark Mode Active' : 'Lite Mode Active');
+        }
+
+        function triggerPopup(msg) {
+            const alert = document.getElementById('customAlert');
+            document.getElementById('alertMsg').innerText = msg;
+            alert.classList.remove('hidden', 'animate__fadeOutRight');
+            alert.classList.add('animate__slideInRight');
+            setTimeout(() => {
+                alert.classList.replace('animate__slideInRight', 'animate__fadeOutRight');
+                setTimeout(() => alert.classList.add('hidden'), 500);
+            }, 3000);
+        }
+
+        function openDeviceModal() { new bootstrap.Modal(document.getElementById('deviceModal')).show(); }
+        function openUploadModal() { new bootstrap.Modal(document.getElementById('uploadModal')).show(); }
+        function openConfigModal() { new bootstrap.Modal(document.getElementById('configModal')).show(); }
+        function openConflictTool() { triggerPopup('Launching Wizard...'); }
+        function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+
+        document.getElementById('deviceForm').onsubmit = function(e) {
+            e.preventDefault();
+            triggerPopup('Terminal Handshake Successful');
+            bootstrap.Modal.getInstance(document.getElementById('deviceModal')).hide();
+        };
+
+        document.getElementById('configForm').onsubmit = function(e) {
+            e.preventDefault();
+            triggerPopup('Settings Saved');
+            bootstrap.Modal.getInstance(document.getElementById('configModal')).hide();
+        };
+    </script>
+</body>
+</html>

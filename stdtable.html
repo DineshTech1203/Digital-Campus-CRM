@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Time Table | Student Hub | Digital Campus CRM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --lite-green: #f0fdf4;
+            --deep-green: #166534;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 80px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--lite-green);
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* Dark Mode Theme Logic */
+        body.dark-mode { background-color: #0f172a; color: #f8fafc; }
+        .dark-mode .sidebar, .dark-mode .topbar, .dark-mode .card, .dark-mode .modal-content {
+            background-color: #1e293b !important; color: white !important; border-color: #334155 !important;
+        }
+        .dark-mode .menu-item { color: #94a3b8; }
+        .dark-mode .menu-item:hover, .dark-mode .menu-item.active { background-color: #334155; color: #4ade80; }
+        .dark-mode .bg-gray-50 { background-color: #111827 !important; }
+
+        /* Sidebar Alignment & Mobile Drawer */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            background-color: white;
+            z-index: 1100;
+            transition: var(--transition);
+            box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+        }
+
+        @media (max-width: 991px) {
+            .sidebar { left: calc(-1 * var(--sidebar-width)); }
+            .sidebar.mobile-show { left: 0; }
+            .main-content { margin-left: 0 !important; }
+            .sidebar-overlay {
+                display: none; position: fixed; inset: 0;
+                background: rgba(0,0,0,0.5); z-index: 1050;
+            }
+            .sidebar-overlay.active { display: block; }
+        }
+
+        .sidebar.collapsed { width: var(--sidebar-collapsed-width); }
+        .sidebar.collapsed .menu-text, .sidebar.collapsed .logo-text { display: none; }
+
+        .menu-item {
+            display: flex; align-items: center; padding: 12px 20px;
+            color: #64748b; text-decoration: none; transition: var(--transition);
+            border-radius: 8px; margin: 4px 12px; font-size: 1rem; font-weight: 700;
+        }
+        .menu-item.active { background-color: #dcfce7; color: var(--deep-green); }
+
+        .main-content { margin-left: var(--sidebar-width); transition: var(--transition); min-height: 100vh; }
+        .main-content.expanded { margin-left: var(--sidebar-collapsed-width); }
+
+        .topbar {
+            height: 70px; background: white; display: flex; align-items: center;
+            justify-content: space-between; padding: 0 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            position: sticky; top: 0; z-index: 999;
+        }
+        @media (min-width: 768px) { .topbar { padding: 0 30px; } }
+
+        /* Timetable UI */
+        .tt-grid { border-collapse: separate; border-spacing: 10px; }
+        .tt-slot {
+            min-height: 110px;
+            background: #fff;
+            border-radius: 18px;
+            padding: 15px;
+            border-top: 5px solid transparent;
+            transition: var(--transition);
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .dark-mode .tt-slot { background: #1e293b; color: white; }
+        
+        .type-theory { border-top-color: #3b82f6; background: #eff6ff; }
+        .type-lab { border-top-color: #16a34a; background: #f0fdf4; }
+        .type-exam { border-top-color: #ef4444; background: #fef2f2; }
+        .type-break { border-top-color: #f59e0b; background: #fffbeb; }
+
+        /* Mobile Timeline Styling */
+        .day-tab-container { display: none; }
+        @media (max-width: 991px) {
+            .day-tab-container { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 10px; scrollbar-width: none; }
+            .day-tab { 
+                padding: 10px 20px; background: white; border-radius: 50px; 
+                white-space: nowrap; font-weight: 800; font-size: 11px; color: #64748b;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.05); cursor: pointer;
+            }
+            .day-tab.active { background: #16a34a; color: white; }
+            .desktop-tt { display: none; }
+            .mobile-timeline { display: block; }
+        }
+
+        @media (min-width: 992px) {
+            .mobile-timeline { display: none; }
+        }
+
+        .notif-bell { animation: ring 4s infinite; transform-origin: 50% 4px; }
+        @keyframes ring { 0%, 100% {transform: rotate(0)} 5%, 15%, 25% {transform: rotate(30deg)} 10%, 20%, 30% {transform: rotate(-28deg)} }
+    </style>
+</head>
+<body id="body">
+
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="p-4 flex items-center mb-4">
+            <div class="bg-green-600 text-white p-2 rounded-lg flex items-center justify-center">
+                <i class="fas fa-user-graduate text-xl"></i>
+            </div>
+            <span class="logo-text font-bold text-xl ml-3 text-green-800 uppercase tracking-tight">Student Hub</span>
+        </div>
+        <nav>
+            <a href="studentdash.html" class="menu-item"><i class="fas fa-th-large w-6 text-xl"></i><span class="menu-text ml-3">Dashboard</span></a>
+            <a href="stdcourse.html" class="menu-item"><i class="fas fa-book w-6 text-xl"></i><span class="menu-text ml-3">My Courses</span></a>
+            <a href="stdattendance.html" class="menu-item"><i class="fas fa-calendar-check w-6 text-xl"></i><span class="menu-text ml-3">Attendance</span></a>
+            <a href="stdmark.html" class="menu-item"><i class="fas fa-poll-h w-6 text-xl"></i><span class="menu-text ml-3">Marks/Grades</span></a>
+            <a href="stdtable.html" class="menu-item active"><i class="fas fa-clock w-6 text-xl"></i><span class="menu-text ml-3">Time Table</span></a>
+            <a href="stdfees.html" class="menu-item"><i class="fas fa-wallet w-6 text-xl"></i><span class="menu-text ml-3">Fee Status</span></a>
+            <a href="stdlibrary.html" class="menu-item"><i class="fas fa-university w-6 text-xl"></i><span class="menu-text ml-3">Library</span></a>
+            <a href="stdselfe.html" class="menu-item"><i class="fas fa-user-cog w-6 text-xl"></i><span class="menu-text ml-3">Self-Service</span></a>
+        </nav>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        
+        <header class="topbar">
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleSidebar()" class="text-gray-500 hover:text-green-600 text-xl p-2"><i class="fas fa-bars"></i></button>
+                <div class="hidden md:flex items-center bg-gray-100 rounded-full px-4 py-2">
+                    <i class="fas fa-search text-gray-400"></i>
+                    <input type="text" placeholder="Search roster..." class="bg-transparent border-none outline-none ml-2 text-sm w-64">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleFullScreen()" class="hidden sm:block text-gray-500 hover:text-green-600 p-2"><i class="fas fa-expand"></i></button>
+                <div class="dropdown">
+                    <button class="relative text-gray-500 hover:text-green-600 p-2" data-bs-toggle="dropdown"><i class="fas fa-bell notif-bell"></i><span class="badge rounded-pill bg-danger absolute top-1 right-1 text-[8px]">1</span></button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-3 animate__animated animate__fadeIn" style="width: 250px; border-radius: 1rem;">
+                        <li class="p-2 border-b font-bold text-green-800 text-xs">Holiday Alert</li>
+                        <li class="text-[10px] py-2">Jan 15: Institutional Holiday.</li>
+                    </ul>
+                </div>
+                <button onclick="toggleTheme()" class="p-2 text-gray-500 hover:text-green-600"><i class="fas fa-moon" id="themeIcon"></i></button>
+
+                <div class="dropdown">
+                    <button class="flex items-center gap-2 border-l pl-4" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name=Arun+Kumar&background=16a34a&color=fff" class="w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-green-500">
+                        <div class="text-left hidden sm:block">
+                            <p class="text-sm font-bold m-0 leading-none">Arun Kumar</p>
+                            <small class="text-gray-400 text-[10px]">MCA-II Year</small>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+                        <li><a class="dropdown-item rounded text-sm" href="stdprofile.html">Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded text-danger font-bold text-sm" href="logout.html">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+                <div class="animate__animated animate__fadeInLeft">
+                    <h2 class="text-2xl font-bold text-gray-800">Class Schedule</h2>
+                    <p class="text-gray-500 text-sm">Personalized weekly calendar and holidays.</p>
+                </div>
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button onclick="window.print()" class="btn btn-outline-dark rounded-pill px-4 font-bold border-2 text-sm flex-grow sm:flex-grow-0">
+                        <i class="fas fa-print mr-1"></i> Print
+                    </button>
+                    <button onclick="triggerPopup('Exported to iCal')" class="btn btn-success rounded-pill px-4 shadow-lg font-bold text-sm flex-grow sm:flex-grow-0">
+                        <i class="fas fa-calendar-alt mr-1"></i> Export
+                    </button>
+                </div>
+            </div>
+
+            <div class="day-tab-container mb-4">
+                <div class="day-tab active" onclick="switchDay('MONDAY', this)">MONDAY</div>
+                <div class="day-tab" onclick="switchDay('TUESDAY', this)">TUESDAY</div>
+                <div class="day-tab" onclick="switchDay('WEDNESDAY', this)">WEDNESDAY</div>
+                <div class="day-tab" onclick="switchDay('THURSDAY', this)">THURSDAY</div>
+                <div class="day-tab" onclick="switchDay('FRIDAY', this)">FRIDAY</div>
+            </div>
+
+            <div class="desktop-tt card border-0 shadow-sm p-4 rounded-3xl bg-white overflow-x-auto animate__animated animate__fadeInUp">
+                <table class="table table-borderless tt-grid mb-0">
+                    <thead>
+                        <tr class="text-center text-gray-400 text-[10px] uppercase font-black tracking-widest">
+                            <th style="min-width: 100px;">DAY</th>
+                            <th style="min-width: 170px;">09:00 - 10:00</th>
+                            <th style="min-width: 170px;">10:00 - 11:00</th>
+                            <th style="min-width: 170px;">11:15 - 12:15</th>
+                            <th style="min-width: 170px;">12:15 - 01:15</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="align-middle text-center"><span class="badge bg-green-100 text-green-700 p-3 w-full rounded-2xl font-bold">MON</span></td>
+                            <td>
+                                <div class="tt-slot type-theory" onclick="openSlotDetails('Advanced Java', 'Prof. Dinesh', 'CL-01')">
+                                    <h6 class="text-xs font-bold m-0">Advanced Java</h6>
+                                    <p class="text-[9px] font-bold opacity-60">Prof. Dinesh V.</p>
+                                    <small class="text-[9px] bg-white/50 px-2 rounded-full mt-2 inline-block border">RM: CL-01</small>
+                                </div>
+                            </td>
+                            <td><div class="tt-slot flex items-center justify-center text-gray-200 border-dashed border-2 bg-transparent"><i class="fas fa-minus"></i></div></td>
+                            <td>
+                                <div class="tt-slot type-theory" onclick="openSlotDetails('Cloud Arch.', 'Prof. Sarah', 'LH-04')">
+                                    <h6 class="text-xs font-bold m-0">Cloud Arch.</h6>
+                                    <p class="text-[9px] font-bold opacity-60">Prof. Sarah</p>
+                                    <small class="text-[9px] bg-white/50 px-2 rounded-full mt-2 inline-block border">RM: LH-04</small>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="tt-slot type-break flex flex-col justify-center items-center">
+                                    <i class="fas fa-mug-hot text-amber-600 mb-1"></i>
+                                    <span class="text-[9px] font-bold text-amber-800">LUNCH</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mobile-timeline animate__animated animate__fadeIn">
+                <h6 class="font-black text-gray-400 text-[10px] mb-4 uppercase tracking-widest text-center" id="mobileDayTitle">MONDAY Schedule</h6>
+                <div class="space-y-4">
+                    <div class="flex gap-4 items-stretch">
+                        <div class="text-[10px] font-black text-gray-400 w-16 text-right pt-4">09:00 AM</div>
+                        <div class="flex-grow">
+                            <div class="tt-slot type-theory shadow-sm" onclick="openSlotDetails('Advanced Java', 'Prof. Dinesh', 'CL-01')">
+                                <h6 class="text-sm font-black m-0">Advanced Java</h6>
+                                <p class="text-[10px] font-bold opacity-75">Prof. Dinesh V. | Room CL-01</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 items-stretch opacity-50">
+                        <div class="text-[10px] font-black text-gray-400 w-16 text-right pt-4">10:00 AM</div>
+                        <div class="flex-grow border-dashed border-2 rounded-2xl p-4 text-center text-gray-300 text-[10px] font-black uppercase">
+                            No Scheduled Class
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal fade" id="slotModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered px-3">
+            <div class="modal-content rounded-3xl border-0 shadow-2xl">
+                <div class="modal-header border-0 pb-0"><h5 class="modal-title font-bold text-green-800" id="slotName">Details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body p-4 pt-2">
+                    <div class="space-y-3">
+                        <div class="p-3 bg-gray-50 rounded-2xl flex items-center gap-3">
+                            <i class="fas fa-user-tie text-gray-400"></i>
+                            <div><p class="text-[9px] font-black text-gray-400 m-0 uppercase">Faculty</p><p class="text-sm font-bold m-0" id="slotFac">Prof. Dinesh</p></div>
+                        </div>
+                        <div class="p-3 bg-gray-50 rounded-2xl flex items-center gap-3">
+                            <i class="fas fa-door-open text-gray-400"></i>
+                            <div><p class="text-[9px] font-black text-gray-400 m-0 uppercase">Room</p><p class="text-sm font-bold m-0" id="slotLoc">Lab B</p></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-success w-full rounded-pill mt-4 p-3 font-bold shadow">View Learning Resources</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="customAlert" class="alert alert-success shadow-2xl animate__animated fixed top-5 right-5 z-[2000] hidden" style="border-radius: 1rem;">
+        <div class="flex items-center gap-3"><i class="fas fa-check-circle text-xl"></i><span id="alertMsg" class="font-bold"></span></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const overlay = document.getElementById('overlay');
+            if (window.innerWidth <= 991) {
+                sidebar.classList.toggle('mobile-show');
+                overlay.classList.toggle('active');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 991) {
+                document.getElementById('sidebar').classList.remove('mobile-show');
+                document.getElementById('overlay').classList.remove('active');
+            }
+        });
+
+        function switchDay(day, el) {
+            document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('mobileDayTitle').innerText = `${day} Schedule`;
+            triggerPopup(`Viewing ${day}`);
+        }
+
+        function toggleTheme() {
+            const body = document.getElementById('body');
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('dark-mode');
+            icon.className = body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
+            triggerPopup(body.classList.contains('dark-mode') ? 'Dark Mode' : 'Light Mode');
+        }
+
+        function triggerPopup(msg) {
+            const alert = document.getElementById('customAlert');
+            document.getElementById('alertMsg').innerText = msg;
+            alert.classList.remove('hidden', 'animate__fadeOutRight');
+            alert.classList.add('animate__slideInRight');
+            setTimeout(() => {
+                alert.classList.replace('animate__slideInRight', 'animate__fadeOutRight');
+                setTimeout(() => alert.classList.add('hidden'), 500);
+            }, 3000);
+        }
+
+        function openSlotDetails(name, faculty, loc) {
+            document.getElementById('slotName').innerText = name;
+            document.getElementById('slotFac').innerText = faculty;
+            document.getElementById('slotLoc').innerText = loc;
+            new bootstrap.Modal(document.getElementById('slotModal')).show();
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else document.exitFullscreen();
+        }
+    </script>
+</body>
+</html>

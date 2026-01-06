@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Dashboard | Digital Campus CRM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --lite-green: #f0fdf4;
+            --deep-green: #166534;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 80px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--lite-green);
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* Theme Logic */
+        body.dark-mode { background-color: #0f172a; color: #f8fafc; }
+        .dark-mode .sidebar, .dark-mode .topbar, .dark-mode .card, .dark-mode .modal-content, .dark-mode .list-group-item {
+            background-color: #1e293b !important; color: white !important; border-color: #334155 !important;
+        }
+        .dark-mode .menu-item { color: #94a3b8; }
+        .dark-mode .menu-item:hover, .dark-mode .menu-item.active { background-color: #334155; color: #4ade80; }
+        .dark-mode .bg-gray-50, .dark-mode .bg-green-50, .dark-mode .bg-blue-50 { background-color: #111827 !important; border-color: #334155 !important; }
+
+        /* Sidebar Alignment & Mobile Support */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            background-color: white;
+            z-index: 1100;
+            transition: var(--transition);
+            box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+        }
+
+        /* Mobile Sidebar Logic */
+        @media (max-width: 991px) {
+            .sidebar { left: calc(-1 * var(--sidebar-width)); }
+            .sidebar.mobile-show { left: 0; }
+            .main-content { margin-left: 0 !important; }
+            .sidebar-overlay {
+                display: none; position: fixed; inset: 0;
+                background: rgba(0,0,0,0.5); z-index: 1050;
+            }
+            .sidebar-overlay.active { display: block; }
+        }
+
+        .sidebar.collapsed { width: var(--sidebar-collapsed-width); }
+        .sidebar.collapsed .menu-text, .sidebar.collapsed .logo-text { display: none; }
+
+        .menu-item {
+            display: flex; align-items: center; padding: 12px 20px;
+            color: #64748b; text-decoration: none; transition: var(--transition);
+            border-radius: 8px; margin: 4px 12px; font-size: 1rem; font-weight: 700;
+        }
+        .menu-item.active { background-color: #dcfce7; color: var(--deep-green); }
+
+        .main-content { margin-left: var(--sidebar-width); transition: var(--transition); min-height: 100vh; }
+        .main-content.expanded { margin-left: var(--sidebar-collapsed-width); }
+
+        .topbar {
+            height: 70px; background: white; display: flex; align-items: center;
+            justify-content: space-between; padding: 0 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            position: sticky; top: 0; z-index: 999;
+        }
+        @media (min-width: 768px) { .topbar { padding: 0 30px; } }
+
+        /* Dashboard specific */
+        .stat-card { border: none; border-radius: 24px; transition: var(--transition); height: 100%; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.08); }
+        
+        .sync-pulse { width: 10px; height: 10px; background: #22c55e; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 rgba(34, 197, 94, 0.4); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0px rgba(34, 197, 94, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); } 100% { box-shadow: 0 0 0 0px rgba(34, 197, 94, 0); } }
+
+        .notif-bell { animation: ring 4s infinite; transform-origin: 50% 4px; }
+        @keyframes ring { 0%, 100% {transform: rotate(0)} 1%, 3%, 5% {transform: rotate(30deg)} 2%, 4%, 6% {transform: rotate(-28deg)} }
+
+        /* Responsive spacing fixes */
+        .main-padding { padding: 1rem; }
+        @media (min-width: 768px) { .main-padding { padding: 1.5rem; } }
+    </style>
+</head>
+<body id="body">
+
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="p-4 flex items-center mb-4">
+            <div class="bg-green-700 text-white p-2 rounded-lg flex items-center justify-center" style="min-width: 40px;">
+                <i class="fas fa-fingerprint text-xl"></i>
+            </div>
+            <span class="logo-text font-bold text-xl ml-3 text-green-900 uppercase tracking-tight">Attendance Hub</span>
+        </div>
+        <nav>
+            <a href="attendancedash.html" class="menu-item active"><i class="fas fa-th-large w-6 text-xl"></i><span class="menu-text ml-3">Dashboard</span></a>
+            <a href="attendancemarket.html" class="menu-item"><i class="fas fa-users-cog w-6 text-xl"></i><span class="menu-text ml-3">Bulk Marking Tool</span></a>
+            <a href="attendancereport.html" class="menu-item"><i class="fas fa-file-alt w-6 text-xl"></i><span class="menu-text ml-3">Attendance Reports</span></a>
+            <a href="attendanceleave.html" class="menu-item"><i class="fas fa-calendar-minus w-6 text-xl"></i><span class="menu-text ml-3">Leave Request Mgt</span></a>
+            <a href="attendancebio.html" class="menu-item"><i class="fas fa-sync-alt w-6 text-xl"></i><span class="menu-text ml-3">Bio-metric Sync</span></a>
+        </nav>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        
+        <header class="topbar">
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleSidebar()" class="text-gray-500 hover:text-green-600 text-xl p-2"><i class="fas fa-bars"></i></button>
+                <div class="hidden md:flex items-center bg-gray-100 rounded-full px-4 py-2">
+                    <i class="fas fa-search text-gray-400"></i>
+                    <input type="text" placeholder="Search student..." class="bg-transparent border-none outline-none ml-2 text-sm w-48 xl:w-64">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleFullScreen()" class="hidden sm:block text-gray-500 hover:text-green-600 p-2"><i class="fas fa-expand"></i></button>
+                <div class="dropdown">
+                    <button class="relative text-gray-500 hover:text-green-600 p-2" data-bs-toggle="dropdown"><i class="fas fa-bell notif-bell"></i><span class="badge rounded-pill bg-danger absolute top-1 right-1 text-[8px]">4</span></button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-3 animate__animated animate__fadeIn" style="width: 280px; border-radius: 1rem;">
+                        <li class="p-2 border-b font-bold text-green-800 text-xs">Attendance Alerts</li>
+                        <li class="text-[10px] py-2 border-b">15 Students flagged for low attendance.</li>
+                        <li class="text-[10px] py-2 text-blue-600 font-bold cursor-pointer" onclick="triggerPopup('Loading all logs...')">View Activity History</li>
+                    </ul>
+                </div>
+                <button onclick="toggleTheme()" class="p-2 text-gray-500 hover:text-green-600"><i class="fas fa-moon" id="themeIcon"></i></button>
+
+                <div class="dropdown">
+                    <button class="flex items-center gap-2 border-l ps-2 md:ps-4" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name=Attendance+Admin&background=16a34a&color=fff" class="w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-green-500">
+                        <div class="text-left hidden md:block">
+                            <p class="text-sm font-bold m-0 leading-none">Admin</p>
+                            <small class="text-gray-400 text-[10px]">Attendance Hub</small>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2 mt-2 animate__animated animate__fadeIn" style="border-radius: 1rem;">
+                        <li><a class="dropdown-item rounded text-sm" href="attendprofile.html">Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded text-danger font-bold text-sm" href="logout.html">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-padding">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+                <div class="animate__animated animate__fadeInLeft">
+                    <h2 class="text-2xl font-bold text-gray-800">Attendance Summary</h2>
+                    <p class="text-gray-500 text-sm">Real-time monitoring of campus presence.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                    <button onclick="location.href='attendancereport.html'" class="btn btn-outline-dark rounded-pill px-4 font-bold border-2 text-sm flex-grow sm:flex-grow-0">
+                        <i class="fas fa-file-export mr-1"></i> Register
+                    </button>
+                    <button onclick="triggerPopup('Polling devices...')" class="btn btn-success rounded-pill px-4 shadow-lg font-bold text-sm flex-grow sm:flex-grow-0">
+                        <i class="fas fa-sync mr-1"></i> Sync Now
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-6">
+                <div class="col-12 col-lg-5">
+                    <div class="card stat-card p-4 md:p-5 bg-white animate__animated animate__zoomIn shadow-sm">
+                        <h6 class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-4">Biometric Status</h6>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center p-3 bg-green-50 rounded-2xl border border-green-100">
+                                <div class="flex items-center gap-3">
+                                    <span class="sync-pulse"></span>
+                                    <div><p class="text-xs font-bold text-green-800 m-0">Cloud Hub</p><small class="text-[9px] text-green-600 font-black">CONNECTED</small></div>
+                                </div>
+                                <small class="text-[9px] text-gray-400">Sync: 2m ago</small>
+                            </div>
+                            <div class="p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                                <div class="flex justify-between mb-1"><span class="text-[10px] font-black text-gray-400 uppercase">Staff Presence</span><span class="text-xs font-bold">142 / 150</span></div>
+                                <div class="w-full bg-gray-200 h-1.5 rounded-full"><div class="bg-blue-600 h-full rounded-full" style="width: 94%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-7">
+                    <div class="card stat-card p-4 md:p-5 bg-white animate__animated animate__fadeInRight shadow-sm">
+                        <h6 class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-4 text-center">Daily Student Presence</h6>
+                        <div class="row g-4 items-center h-full">
+                            <div class="col-6 border-end text-center">
+                                <h1 class="text-4xl md:text-5xl font-black text-green-600">1,240</h1>
+                                <p class="text-[10px] font-black text-gray-400 uppercase">Present Today</p>
+                            </div>
+                            <div class="col-6 text-center">
+                                <h1 class="text-4xl md:text-5xl font-black text-red-400">86</h1>
+                                <p class="text-[10px] font-black text-gray-400 uppercase">Absent/Leave</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-6">
+                <div class="col-12 col-lg-6">
+                    <div class="card stat-card p-4 md:p-5 bg-white animate__animated animate__fadeInLeft shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <h5 class="font-black text-red-700 m-0 text-sm md:text-base"><i class="fas fa-user-clock mr-1"></i> Low Attendance</h5>
+                            <span class="badge bg-red-100 text-red-600 rounded-pill px-3 font-black text-[9px]">BELOW 75%</span>
+                        </div>
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item px-0 py-3 border-0 flex justify-between items-center bg-transparent">
+                                <div class="flex items-center gap-3 text-left">
+                                    <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center font-bold text-[10px]">AK</div>
+                                    <div><p class="text-xs font-bold m-0">Arun Kumar</p><small class="text-gray-400">MCA-II | 74.2%</small></div>
+                                </div>
+                                <button onclick="triggerPopup('Warning sent')" class="btn btn-xs btn-outline-danger rounded-pill px-3 font-bold text-[9px] uppercase">Warn</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="card stat-card p-4 md:p-5 bg-white animate__animated animate__fadeInRight shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <h5 class="font-black text-blue-900 m-0 text-sm md:text-base"><i class="fas fa-chalkboard-teacher mr-1"></i> Class Submissions</h5>
+                        </div>
+                        <div class="p-4 bg-blue-50 rounded-3xl border border-blue-100 text-center flex flex-col justify-center h-full">
+                            <h2 class="text-3xl font-black text-blue-800">92% Complete</h2>
+                            <p class="text-[9px] text-blue-600 font-black uppercase m-0 tracking-widest">Rolls Received</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card stat-card p-4 md:p-5 bg-white animate__animated animate__fadeInUp shadow-sm">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div class="flex items-center gap-4 text-left w-full">
+                        <div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center text-xl shrink-0 shadow-sm"><i class="fas fa-calendar-alt"></i></div>
+                        <div>
+                            <h5 class="font-black text-gray-800 m-0 text-sm md:text-base">Leave Management</h5>
+                            <p class="text-xs text-gray-500">20 pending requests awaiting approval.</p>
+                        </div>
+                    </div>
+                    <button onclick="location.href='attendanceleave.html'" class="btn btn-dark rounded-pill px-5 py-3 font-black text-xs uppercase tracking-widest w-full md:w-auto shadow-lg">Manage Leaves</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="customAlert" class="alert alert-success shadow-2xl animate__animated fixed top-5 right-5 z-[2000] hidden" style="border-radius: 1rem; border-left: 5px solid #16a34a;">
+        <div class="flex items-center gap-3"><i class="fas fa-check-circle text-xl"></i><span id="alertMsg" class="font-black text-sm"></span></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const overlay = document.getElementById('overlay');
+            if (window.innerWidth <= 991) {
+                sidebar.classList.toggle('mobile-show');
+                overlay.classList.toggle('active');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+            }
+        }
+
+        // Close mobile sidebar on window resize if it was open
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 991) {
+                document.getElementById('sidebar').classList.remove('mobile-show');
+                document.getElementById('overlay').classList.remove('active');
+            }
+        });
+
+        function toggleTheme() {
+            const body = document.getElementById('body');
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('dark-mode');
+            icon.className = body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
+            triggerPopup(body.classList.contains('dark-mode') ? 'Dark Mode Active' : 'Lite Mode Active');
+        }
+
+        function triggerPopup(msg) {
+            const alert = document.getElementById('customAlert');
+            document.getElementById('alertMsg').innerText = msg;
+            alert.classList.remove('hidden', 'animate__fadeOutRight');
+            alert.classList.add('animate__slideInRight');
+            setTimeout(() => {
+                alert.classList.replace('animate__slideInRight', 'animate__fadeOutRight');
+                setTimeout(() => alert.classList.add('hidden'), 500);
+            }, 3000);
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else document.exitFullscreen();
+        }
+    </script>
+</body>
+</html>

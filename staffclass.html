@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Classes | Staff Panel | Digital Campus CRM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --lite-green: #f0fdf4;
+            --deep-green: #166534;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 80px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--lite-green);
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* Dark Mode Theme Logic */
+        body.dark-mode { background-color: #0f172a; color: #f8fafc; }
+        .dark-mode .sidebar, .dark-mode .topbar, .dark-mode .card, .dark-mode .modal-content, .dark-mode .list-group-item {
+            background-color: #1e293b !important; color: white !important; border-color: #334155 !important;
+        }
+        .dark-mode .menu-item { color: #94a3b8; }
+        .dark-mode .menu-item:hover, .dark-mode .menu-item.active { background-color: #334155; color: #4ade80; }
+        .dark-mode .bg-gray-50 { background-color: #111827 !important; }
+
+        /* Sidebar Alignment & Mobile Support */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            background-color: white;
+            z-index: 1001;
+            transition: var(--transition);
+            box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+        }
+
+        @media (max-width: 991px) {
+            .sidebar { left: calc(-1 * var(--sidebar-width)); }
+            .sidebar.mobile-show { left: 0; }
+            .main-content { margin-left: 0 !important; }
+            .sidebar-overlay {
+                display: none; position: fixed; inset: 0;
+                background: rgba(0,0,0,0.5); z-index: 1000;
+            }
+            .sidebar-overlay.active { display: block; }
+        }
+
+        .sidebar.collapsed { width: var(--sidebar-collapsed-width); }
+        .sidebar.collapsed .menu-text, .sidebar.collapsed .logo-text { display: none; }
+
+        .menu-item {
+            display: flex; align-items: center; padding: 12px 20px;
+            color: #64748b; text-decoration: none; transition: var(--transition);
+            border-radius: 8px; margin: 4px 12px; font-size: 1rem; font-weight: 700;
+        }
+        .menu-item.active { background-color: #dcfce7; color: var(--deep-green); }
+
+        .main-content { margin-left: var(--sidebar-width); transition: var(--transition); min-height: 100vh; }
+        .main-content.expanded { margin-left: var(--sidebar-collapsed-width); }
+
+        .topbar {
+            height: 70px; background: white; display: flex; align-items: center;
+            justify-content: space-between; padding: 0 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            position: sticky; top: 0; z-index: 999;
+        }
+        @media (min-width: 768px) { .topbar { padding: 0 30px; } }
+
+        /* Class Card Styling */
+        .class-card { border: none; border-radius: 24px; transition: var(--transition); position: relative; overflow: hidden; height: 100%; }
+        .class-card:hover { transform: translateY(-8px); box-shadow: 0 20px 30px rgba(0,0,0,0.1); }
+        
+        .enroll-badge { position: absolute; top: 20px; right: 20px; background: #16a34a; color: white; font-size: 10px; font-weight: bold; padding: 5px 12px; border-radius: 20px; }
+
+        @media (max-width: 576px) {
+            .enroll-badge { position: static; display: inline-block; margin-bottom: 10px; }
+            .p-5 { padding: 1.5rem !important; }
+        }
+
+        .notif-bell { animation: ring 4s infinite; transform-origin: 50% 4px; }
+        @keyframes ring { 0%, 100% {transform: rotate(0)} 1%, 3%, 5% {transform: rotate(30deg)} 2%, 4%, 6% {transform: rotate(-28deg)} }
+    </style>
+</head>
+<body id="body">
+
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="p-4 flex items-center mb-4">
+            <div class="bg-green-600 text-white p-2 rounded-lg flex items-center justify-center">
+                <i class="fas fa-chalkboard-teacher text-xl"></i>
+            </div>
+            <span class="logo-text font-bold text-xl ml-3 text-green-800 uppercase">Staff Panel</span>
+        </div>
+        <nav>
+            <a href="staffdash.html" class="menu-item"><i class="fas fa-th-large w-6 text-xl"></i><span class="menu-text ml-3">Dashboard</span></a>
+            <a href="staffclass.html" class="menu-item active"><i class="fas fa-book-reader w-6 text-xl"></i><span class="menu-text ml-3">My Classes</span></a>
+            <a href="staffattendance.html" class="menu-item"><i class="fas fa-user-check w-6 text-xl"></i><span class="menu-text ml-3">Attendance</span></a>
+            <a href="staffmark.html" class="menu-item"><i class="fas fa-marker w-6 text-xl"></i><span class="menu-text ml-3">Grade Entry</span></a>
+            <a href="staffassign.html" class="menu-item"><i class="fas fa-file-upload w-6 text-xl"></i><span class="menu-text ml-3">Assignments</span></a>
+            <a href="stafftable.html" class="menu-item"><i class="fas fa-calendar-alt w-6 text-xl"></i><span class="menu-text ml-3">Time Table</span></a>
+            <a href="staffleave.html" class="menu-item"><i class="fas fa-calendar-minus w-6 text-xl"></i><span class="menu-text ml-3">Leave Manage</span></a>
+            <a href="staffreport.html" class="menu-item"><i class="fas fa-chart-bar w-6 text-xl"></i><span class="menu-text ml-3">Reports</span></a>
+            <a href="staffstdport.html" class="menu-item"><i class="fas fa-id-badge w-6 text-xl"></i><span class="menu-text ml-3">Portfolio</span></a>
+            <a href="staffcomm.html" class="menu-item"><i class="fas fa-comments w-6 text-xl"></i><span class="menu-text ml-3">Communication</span></a>
+        </nav>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <header class="topbar">
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleSidebar()" class="text-gray-500 hover:text-green-600 text-xl p-2"><i class="fas fa-bars"></i></button>
+                <div class="hidden md:flex items-center bg-gray-100 rounded-full px-4 py-2">
+                    <i class="fas fa-search text-gray-400"></i>
+                    <input type="text" placeholder="Search courses..." class="bg-transparent border-none outline-none ml-2 text-sm w-48 lg:w-64">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleFullScreen()" class="hidden sm:block text-gray-500 hover:text-green-600 p-2"><i class="fas fa-expand"></i></button>
+                <div class="dropdown">
+                    <button class="relative text-gray-500 hover:text-green-600 p-2" data-bs-toggle="dropdown">
+                        <i class="fas fa-bell notif-bell"></i>
+                        <span class="badge rounded-pill bg-danger absolute top-1 right-1 text-[8px]">1</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-3 animate__animated animate__fadeIn" style="width: 250px; border-radius: 1rem;">
+                        <li class="font-bold text-xs mb-1">Academic Milestone</li>
+                        <li class="text-[10px] py-1">Internal Exam dates locked.</li>
+                    </ul>
+                </div>
+                <button onclick="toggleTheme()" class="p-2 text-gray-500 hover:text-green-600"><i class="fas fa-moon" id="themeIcon"></i></button>
+
+                <div class="dropdown">
+                    <button class="flex items-center gap-2 border-l pl-4" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name=Dinesh+Vediyappan&background=16a34a&color=fff" class="w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-green-500">
+                        <div class="text-left hidden sm:block">
+                            <p class="text-sm font-bold m-0 leading-none">Dinesh V.</p>
+                            <small class="text-gray-400 text-[10px]">Asst. Professor</small>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" style="border-radius: 1rem;">
+                        <li><a class="dropdown-item rounded" href="staffprofile.html">Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded text-danger font-bold" href="logout.html">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+                <div class="animate__animated animate__fadeInLeft">
+                    <h2 class="text-2xl font-bold text-gray-800">My Assigned Courses</h2>
+                    <p class="text-gray-500 text-sm">Manage curriculum and materials.</p>
+                </div>
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button onclick="openUploadModal()" class="btn btn-success rounded-pill px-4 shadow-lg font-bold flex-grow sm:flex-grow-0 text-sm">
+                        <i class="fas fa-plus mr-1"></i> Upload Material
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-xl-6">
+                    <div class="card class-card p-4 md:p-5 bg-white animate__animated animate__fadeInUp shadow-sm">
+                        <span class="enroll-badge">60 ENROLLED</span>
+                        <div class="flex flex-col sm:flex-row gap-4 items-start mb-4">
+                            <div class="bg-blue-50 text-blue-600 p-4 rounded-3xl shrink-0"><i class="fas fa-code text-2xl"></i></div>
+                            <div>
+                                <h4 class="font-extrabold text-gray-800 mb-1 text-lg">Advanced Java Programming</h4>
+                                <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">MCA-201 | SEC: A</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-12 col-sm-6">
+                                <div class="p-3 bg-gray-50 rounded-2xl border-l-4 border-blue-500 h-full">
+                                    <p class="text-[9px] font-black text-gray-400 m-0 uppercase">Next Milestone</p>
+                                    <p class="text-xs font-bold m-0 text-gray-700">Exam: Jan 25</p>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="p-3 bg-gray-50 rounded-2xl border-l-4 border-green-500 h-full">
+                                    <p class="text-[9px] font-black text-gray-400 m-0 uppercase">Materials</p>
+                                    <p class="text-xs font-bold m-0 text-gray-700">14 Files</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="triggerPopup('Loading LMS...')" class="btn btn-success flex-grow rounded-pill font-bold py-3 text-sm">Go to Course</button>
+                            <button onclick="openRosterModal('Advanced Java')" class="btn btn-outline-success rounded-pill px-4 font-bold text-sm">Roster</button>
+                            <div class="dropdown">
+                                <button class="btn btn-light rounded-circle p-3 border" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-v"></i></button>
+                                <ul class="dropdown-menu border-0 shadow-lg p-2">
+                                    <li><a class="dropdown-item rounded text-xs" href="#">Edit Syllabus</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-6">
+                    <div class="card class-card p-4 md:p-5 bg-white animate__animated animate__fadeInUp shadow-sm" style="animation-delay: 0.1s;">
+                        <span class="enroll-badge">45 ENROLLED</span>
+                        <div class="flex flex-col sm:flex-row gap-4 items-start mb-4">
+                            <div class="bg-purple-50 text-purple-600 p-4 rounded-3xl shrink-0"><i class="fas fa-server text-2xl"></i></div>
+                            <div>
+                                <h4 class="font-extrabold text-gray-800 mb-1 text-lg">Cloud Architecture</h4>
+                                <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">MCA-402 | SEC: B</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-12 col-sm-6">
+                                <div class="p-3 bg-gray-50 rounded-2xl border-l-4 border-purple-500 h-full">
+                                    <p class="text-[9px] font-black text-gray-400 m-0 uppercase">Deadline</p>
+                                    <p class="text-xs font-bold m-0 text-gray-700">Assignment: Tomorrow</p>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <div class="p-3 bg-gray-50 rounded-2xl border-l-4 border-orange-400 h-full">
+                                    <p class="text-[9px] font-black text-gray-400 m-0 uppercase">Attendance</p>
+                                    <p class="text-xs font-bold m-0 text-gray-700">Avg: 88.4%</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="triggerPopup('Loading LMS...')" class="btn btn-success flex-grow rounded-pill font-bold py-3 text-sm">Go to Course</button>
+                            <button onclick="openRosterModal('Cloud Computing')" class="btn btn-outline-success rounded-pill px-4 font-bold text-sm">Roster</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal fade" id="uploadModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered px-3">
+            <div class="modal-content rounded-3xl border-0 shadow-2xl">
+                <div class="modal-header border-0 pb-0"><h5 class="modal-title font-bold text-green-800">Publish Material</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body p-4">
+                    <form id="uploadForm" class="space-y-4">
+                        <select class="form-select rounded-pill p-3 text-sm bg-gray-50 border-0" required><option selected disabled>Course</option><option>Java</option></select>
+                        <input type="text" placeholder="Title" class="form-control rounded-pill p-3 text-sm bg-gray-50 border-0" required>
+                        <div class="p-4 border-dashed border-2 rounded-3xl text-center text-gray-400">
+                            <i class="fas fa-file-upload text-2xl mb-2"></i>
+                            <p class="text-[10px] font-bold">DRAG & DROP FILE</p>
+                        </div>
+                        <button type="submit" class="btn btn-success w-full rounded-pill p-3 font-bold shadow-lg">Upload Now</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="customAlert" class="alert alert-success shadow-2xl animate__animated fixed top-5 right-5 z-[2000] hidden" style="border-radius: 1rem;">
+        <div class="flex items-center gap-3"><i class="fas fa-check-circle text-xl"></i><span id="alertMsg" class="font-bold"></span></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const overlay = document.getElementById('overlay');
+            if (window.innerWidth <= 991) {
+                sidebar.classList.toggle('mobile-show');
+                overlay.classList.toggle('active');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 991) {
+                document.getElementById('sidebar').classList.remove('mobile-show');
+                document.getElementById('overlay').classList.remove('active');
+            }
+        });
+
+        function toggleTheme() {
+            const body = document.getElementById('body');
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('dark-mode');
+            icon.className = body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
+            triggerPopup(body.classList.contains('dark-mode') ? 'Dark Mode' : 'Light Mode');
+        }
+
+        function triggerPopup(msg) {
+            const alert = document.getElementById('customAlert');
+            document.getElementById('alertMsg').innerText = msg;
+            alert.classList.remove('hidden', 'animate__fadeOutRight');
+            alert.classList.add('animate__slideInRight');
+            setTimeout(() => {
+                alert.classList.replace('animate__slideInRight', 'animate__fadeOutRight');
+                setTimeout(() => alert.classList.add('hidden'), 500);
+            }, 3000);
+        }
+
+        function openUploadModal() { new bootstrap.Modal(document.getElementById('uploadModal')).show(); }
+        function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+
+        document.getElementById('uploadForm').onsubmit = function(e) {
+            e.preventDefault();
+            triggerPopup('Published to Student Portal');
+            bootstrap.Modal.getInstance(document.getElementById('uploadModal')).hide();
+        };
+    </script>
+</body>
+</html>

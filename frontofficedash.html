@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Front Office Dashboard | Digital Campus CRM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --lite-green: #f0fdf4;
+            --deep-green: #166534;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 80px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--lite-green);
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* Dark Mode Theme Logic */
+        body.dark-mode { background-color: #0f172a; color: #f8fafc; }
+        .dark-mode .sidebar, .dark-mode .topbar, .dark-mode .card, .dark-mode .modal-content, .dark-mode .list-group-item {
+            background-color: #1e293b !important; color: white !important; border-color: #334155 !important;
+        }
+        .dark-mode .menu-item { color: #94a3b8; }
+        .dark-mode .menu-item:hover, .dark-mode .menu-item.active { background-color: #334155; color: #4ade80; }
+        .dark-mode .bg-gray-50, .dark-mode .bg-blue-50, .dark-mode .bg-red-50, .dark-mode .bg-orange-50 { background-color: #111827 !important; border-color: #334155 !important; }
+
+        /* Sidebar Alignment & Mobile Support */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            background-color: white;
+            z-index: 1100;
+            transition: var(--transition);
+            box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+        }
+
+        /* Mobile Responsive Logic */
+        @media (max-width: 991px) {
+            .sidebar { left: calc(-1 * var(--sidebar-width)); }
+            .sidebar.mobile-show { left: 0; }
+            .main-content { margin-left: 0 !important; }
+            .sidebar-overlay {
+                display: none; position: fixed; inset: 0;
+                background: rgba(0,0,0,0.5); z-index: 1050;
+            }
+            .sidebar-overlay.active { display: block; }
+        }
+
+        .sidebar.collapsed { width: var(--sidebar-collapsed-width); }
+        .sidebar.collapsed .menu-text, .sidebar.collapsed .logo-text { display: none; }
+
+        .menu-item {
+            display: flex; align-items: center; padding: 12px 20px;
+            color: #64748b; text-decoration: none; transition: var(--transition);
+            border-radius: 8px; margin: 4px 12px; font-size: 1rem; font-weight: 700;
+        }
+        .menu-item.active { background-color: #dcfce7; color: var(--deep-green); }
+
+        .main-content { margin-left: var(--sidebar-width); transition: var(--transition); min-height: 100vh; }
+        .main-content.expanded { margin-left: var(--sidebar-collapsed-width); }
+
+        .topbar {
+            height: 70px; background: white; display: flex; align-items: center;
+            justify-content: space-between; padding: 0 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            position: sticky; top: 0; z-index: 999;
+        }
+        @media (min-width: 768px) { .topbar { padding: 0 30px; } }
+
+        /* Front Office Cards */
+        .front-card { border: none; border-radius: 24px; transition: var(--transition); height: 100%; }
+        .front-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.08); }
+        
+        .icon-box { width: 50px; height: 50px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 15px; }
+
+        .notif-bell { animation: ring 4s infinite; transform-origin: 50% 4px; }
+        @keyframes ring { 0%, 100% {transform: rotate(0)} 1%, 3%, 5% {transform: rotate(30deg)} 2%, 4%, 6% {transform: rotate(-28deg)} }
+    </style>
+</head>
+<body id="body">
+
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="p-4 flex items-center mb-4">
+            <div class="bg-green-700 text-white p-2 rounded-lg flex items-center justify-center" style="min-width: 40px;">
+                <i class="fas fa-concierge-bell text-xl"></i>
+            </div>
+            <span class="logo-text font-bold text-xl ml-3 text-green-800 uppercase tracking-tight">Front Office</span>
+        </div>
+        <nav>
+            <a href="frontofficedash.html" class="menu-item active"><i class="fas fa-th-large w-6 text-xl"></i><span class="menu-text ml-3">Dashboard</span></a>
+            <a href="frontvisitor.html" class="menu-item"><i class="fas fa-id-badge w-6 text-xl"></i><span class="menu-text ml-3">Visitor Mgmt</span></a>
+            <a href="frontmanage.html" class="menu-item"><i class="fas fa-question-circle w-6 text-xl"></i><span class="menu-text ml-3">Inquiry Mgmt</span></a>
+            <a href="fronthelpdesk.html" class="menu-item"><i class="fas fa-headset w-6 text-xl"></i><span class="menu-text ml-3">Helpdesk</span></a>
+            <a href="frontmail.html" class="menu-item"><i class="fas fa-box-open w-6 text-xl"></i><span class="menu-text ml-3">Mail/Package</span></a>
+            <a href="frontannounce.html" class="menu-item"><i class="fas fa-bullhorn w-6 text-xl"></i><span class="menu-text ml-3">Announcements</span></a>
+        </nav>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        
+        <header class="topbar">
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleSidebar()" class="text-gray-500 hover:text-green-600 text-xl p-2"><i class="fas fa-bars"></i></button>
+                <div class="hidden md:flex items-center bg-gray-100 rounded-full px-4 py-2">
+                    <i class="fas fa-search text-gray-400"></i>
+                    <input type="text" placeholder="Search visitors..." class="bg-transparent border-none outline-none ml-2 text-sm w-48 lg:w-64">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleFullScreen()" class="hidden sm:block text-gray-500 hover:text-green-600 p-2"><i class="fas fa-expand"></i></button>
+                <div class="dropdown">
+                    <button class="relative text-gray-500 hover:text-green-600 p-2" data-bs-toggle="dropdown"><i class="fas fa-bell notif-bell"></i><span class="badge rounded-pill bg-danger absolute top-1 right-1 text-[8px]">3</span></button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-3 animate__animated animate__fadeIn" style="width: 250px; border-radius: 1rem;">
+                        <li class="p-2 border-b font-bold text-green-800 text-xs">Recent Alerts</li>
+                        <li class="text-[10px] py-2 border-b">Courier arrival for HOD Office.</li>
+                        <li class="text-[10px] py-2 text-blue-600 font-bold cursor-pointer" onclick="triggerPopup('All alerts synced')">View All</li>
+                    </ul>
+                </div>
+                <button onclick="toggleTheme()" class="p-2 text-gray-500 hover:text-green-600"><i class="fas fa-moon" id="themeIcon"></i></button>
+
+                <div class="dropdown">
+                    <button class="flex items-center gap-2 border-l ps-2 md:ps-4" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name=Reception+Admin&background=16a34a&color=fff" class="w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-green-500">
+                        <div class="text-left hidden sm:block">
+                            <p class="text-sm font-bold m-0 leading-none">Admin</p>
+                            <small class="text-gray-400 text-[10px]">Front Desk</small>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2 animate__animated animate__fadeIn">
+                        <li><a class="dropdown-item rounded text-sm" href="frontprofile.html">Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded text-danger font-bold text-sm" href="logout.html">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-6">
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-8 gap-4">
+                <div class="animate__animated animate__fadeInLeft">
+                    <h2 class="text-2xl font-bold text-gray-800">Reception Hub</h2>
+                    <p class="text-gray-500 text-sm">Visitor flow and campus inquiries.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 animate__animated animate__fadeInRight w-full md:w-auto">
+                    <button onclick="location.href='frontmanage.html'" class="btn btn-outline-success rounded-pill px-4 font-bold border-2 text-sm flex-grow sm:flex-grow-0">
+                        New Inquiry
+                    </button>
+                    <button onclick="location.href='frontmail.html'" class="btn btn-success rounded-pill px-4 shadow-lg font-bold text-sm flex-grow sm:flex-grow-0">
+                        Log Package
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-6">
+                <div class="col-12 col-lg-6">
+                    <div class="card front-card p-4 md:p-5 bg-white shadow-sm animate__animated animate__zoomIn">
+                        <div class="icon-box bg-blue-100 text-blue-600"><i class="fas fa-users"></i></div>
+                        <h5 class="font-bold text-gray-800">Visitor Status</h5>
+                        <div class="flex items-center gap-4 md:gap-8 my-4">
+                            <div>
+                                <h2 class="text-3xl md:text-4xl font-black text-blue-700">08</h2>
+                                <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest">Signed In</p>
+                            </div>
+                            <div class="border-start ps-4 md:ps-8">
+                                <h2 class="text-3xl md:text-4xl font-black text-amber-500">03</h2>
+                                <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest">In Waiting</p>
+                            </div>
+                        </div>
+                        <button onclick="location.href='frontvisitor.html'" class="btn btn-primary w-full rounded-pill p-3 font-bold shadow-lg text-sm">Sign In Visitor</button>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="card front-card p-4 md:p-5 bg-white shadow-sm animate__animated animate__zoomIn" style="animation-delay: 0.1s;">
+                        <div class="icon-box bg-green-100 text-green-600"><i class="fas fa-comments"></i></div>
+                        <h5 class="font-bold text-gray-800">Daily Inquiries</h5>
+                        <div class="flex items-end gap-3 my-4">
+                            <h2 class="text-3xl md:text-4xl font-black text-green-700">14</h2>
+                            <p class="text-[10px] font-black text-gray-400 uppercase pb-1 tracking-widest">New Today</p>
+                        </div>
+                        <div class="bg-gray-50 p-3 rounded-2xl mb-4 border border-gray-100">
+                            <p class="text-[9px] font-black text-gray-400 uppercase m-0">Latest</p>
+                            <p class="text-xs font-bold m-0 text-gray-700">Admission query: S. Kumar</p>
+                        </div>
+                        <button onclick="location.href='frontmanage.html'" class="btn btn-outline-success w-full rounded-pill p-3 font-bold text-sm">Manage All</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-md-4">
+                    <div class="card border-0 shadow-sm p-4 md:p-5 rounded-3xl bg-white animate__animated animate__fadeInUp">
+                        <h6 class="font-black text-blue-800 mb-4 uppercase text-[10px] tracking-widest"><i class="fas fa-calendar-check mr-2"></i> Meetings</h6>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-blue-50 rounded-2xl border-l-4 border-blue-400">
+                                <p class="text-[11px] font-black m-0 text-blue-900">Parents Meeting</p>
+                                <small class="text-[9px] font-black uppercase text-blue-500">11:30 AM | Office 02</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="card border-0 shadow-sm p-4 md:p-5 rounded-3xl bg-white animate__animated animate__fadeInUp" style="animation-delay: 0.1s;">
+                        <h6 class="font-black text-purple-700 mb-4 uppercase text-[10px] tracking-widest"><i class="fas fa-ticket-alt mr-2"></i> Support</h6>
+                        <div class="text-center py-2">
+                            <h3 class="font-black text-purple-700 text-3xl">05</h3>
+                            <p class="text-[9px] font-black text-gray-400 uppercase mt-1 tracking-widest">Pending Tickets</p>
+                            <button onclick="location.href='fronthelpdesk.html'" class="btn btn-sm btn-outline-purple w-full border-purple-600 text-purple-600 rounded-pill font-bold py-2 mt-3 text-[10px]">Open Helpdesk</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="card border-0 shadow-sm p-4 md:p-5 rounded-3xl bg-white animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+                        <h6 class="font-black text-red-600 mb-4 uppercase text-[10px] tracking-widest"><i class="fas fa-shield-alt mr-2"></i> Security</h6>
+                        <div class="p-3 bg-red-50 rounded-2xl mb-2 flex items-center gap-3 border border-red-100">
+                            <i class="fas fa-exclamation-circle text-red-500"></i>
+                            <div>
+                                <p class="text-[10px] font-black m-0 text-red-900 uppercase">ID Check Required</p>
+                                <small class="text-[9px] text-red-700 italic font-medium">Verify all visitor credentials.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="customAlert" class="alert alert-success shadow-2xl animate__animated fixed top-5 right-5 z-[2000] hidden" style="border-radius: 1rem;">
+        <div class="flex items-center gap-3"><i class="fas fa-check-circle text-xl"></i><span id="alertMsg" class="font-bold"></span></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            if (window.innerWidth <= 991) {
+                sidebar.classList.toggle('mobile-show');
+                overlay.classList.toggle('active');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                document.getElementById('mainContent').classList.toggle('expanded');
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 991) {
+                document.getElementById('sidebar').classList.remove('mobile-show');
+                document.getElementById('overlay').classList.remove('active');
+            }
+        });
+
+        function toggleTheme() {
+            const body = document.getElementById('body');
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('dark-mode');
+            icon.className = body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
+            triggerPopup(body.classList.contains('dark-mode') ? 'Dark Mode Active' : 'Light Mode Active');
+        }
+
+        function triggerPopup(msg) {
+            const alert = document.getElementById('customAlert');
+            document.getElementById('alertMsg').innerText = msg;
+            alert.classList.remove('hidden', 'animate__fadeOutRight');
+            alert.classList.add('animate__slideInRight');
+            setTimeout(() => {
+                alert.classList.replace('animate__slideInRight', 'animate__fadeOutRight');
+                setTimeout(() => alert.classList.add('hidden'), 500);
+            }, 3000);
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else if (document.exitFullscreen) document.exitFullscreen();
+        }
+    </script>
+</body>
+</html>

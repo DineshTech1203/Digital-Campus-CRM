@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Staff Profile | Digital Campus CRM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --lite-green: #f0fdf4;
+            --deep-green: #166534;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 80px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--lite-green);
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* Dark Mode Theme Logic */
+        body.dark-mode { background-color: #0f172a; color: #f8fafc; }
+        .dark-mode .sidebar, .dark-mode .topbar, .dark-mode .card, .dark-mode .modal-content, .dark-mode .list-group-item {
+            background-color: #1e293b !important; color: white !important; border-color: #334155 !important;
+        }
+        .dark-mode .menu-item { color: #94a3b8; }
+        .dark-mode .menu-item:hover, .dark-mode .menu-item.active { background-color: #334155; color: #4ade80; }
+        .dark-mode .bg-gray-50 { background-color: #111827 !important; border-color: #334155 !important; }
+
+        /* Sidebar Alignment & Mobile Support */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            background-color: white;
+            z-index: 1100;
+            transition: var(--transition);
+            box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+        }
+
+        @media (max-width: 991px) {
+            .sidebar { left: calc(-1 * var(--sidebar-width)); }
+            .sidebar.mobile-show { left: 0; }
+            .main-content { margin-left: 0 !important; }
+            .sidebar-overlay {
+                display: none; position: fixed; inset: 0;
+                background: rgba(0,0,0,0.5); z-index: 1050;
+            }
+            .sidebar-overlay.active { display: block; }
+        }
+
+        .sidebar.collapsed { width: var(--sidebar-collapsed-width); }
+        .sidebar.collapsed .menu-text, .sidebar.collapsed .logo-text { display: none; }
+
+        .menu-item {
+            display: flex; align-items: center; padding: 12px 20px;
+            color: #64748b; text-decoration: none; transition: var(--transition);
+            border-radius: 8px; margin: 4px 12px; font-size: 1rem; font-weight: 700;
+        }
+        .menu-item.active { background-color: #dcfce7; color: var(--deep-green); }
+
+        .main-content { margin-left: var(--sidebar-width); transition: var(--transition); min-height: 100vh; }
+        .main-content.expanded { margin-left: var(--sidebar-collapsed-width); }
+
+        .topbar {
+            height: 70px; background: white; display: flex; align-items: center;
+            justify-content: space-between; padding: 0 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            position: sticky; top: 0; z-index: 999;
+        }
+
+        /* Profile Specific Styles */
+        .profile-card { border: none; border-radius: 30px; transition: var(--transition); overflow: hidden; }
+        .profile-header-bg { height: 140px; background: linear-gradient(135deg, #15803d 0%, #166534 100%); }
+        .avatar-wrapper { margin-top: -70px; padding-left: 40px; }
+        .avatar-img { width: 140px; height: 140px; border-radius: 40px; border: 6px solid white; box-shadow: 0 10px 25px rgba(0,0,0,0.1); object-fit: cover; }
+        .dark-mode .avatar-img { border-color: #1e293b; }
+
+        .info-pill { background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 20px; transition: 0.3s; }
+        .info-pill:hover { transform: translateY(-5px); border-color: #16a34a; background: #f0fdf4; }
+
+        .notif-bell { animation: ring 4s infinite; transform-origin: 50% 4px; }
+        @keyframes ring { 0%, 100% {transform: rotate(0)} 1%, 3%, 5% {transform: rotate(30deg)} 2%, 4%, 6% {transform: rotate(-28deg)} }
+    </style>
+</head>
+<body id="body">
+
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="p-4 flex items-center mb-4">
+            <div class="bg-green-700 text-white p-2 rounded-lg flex items-center justify-center" style="min-width: 40px;">
+                <i class="fas fa-university text-xl"></i>
+            </div>
+            <span class="logo-text font-bold text-xl ml-3 text-green-900 uppercase">Library Hub</span>
+        </div>
+        <nav>
+            <a href="librarydash.html" class="menu-item"><i class="fas fa-th-large w-6 text-xl"></i><span class="menu-text ml-3">Dashboard</span></a>
+            <a href="librarybook.html" class="menu-item"><i class="fas fa-book w-6 text-xl"></i><span class="menu-text ml-3">Inventory</span></a>
+            <a href="libraryissue.html" class="menu-item"><i class="fas fa-exchange-alt w-6 text-xl"></i><span class="menu-text ml-3">Issue/Return</span></a>
+            <a href="librarystatus.html" class="menu-item"><i class="fas fa-user-check w-6 text-xl"></i><span class="menu-text ml-3">Patrons</span></a>
+            <a href="libraryrequest.html" class="menu-item"><i class="fas fa-cart-plus w-6 text-xl"></i><span class="menu-text ml-3">Acquisition</span></a>
+            <a href="libraryresource.html" class="menu-item"><i class="fas fa-laptop w-6 text-xl"></i><span class="menu-text ml-3">E-Resources</span></a>
+            <a href="libraryreport.html" class="menu-item"><i class="fas fa-file-invoice w-6 text-xl"></i><span class="menu-text ml-3">Reports</span></a>
+        </nav>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <header class="topbar">
+            <div class="flex items-center gap-2">
+                <button onclick="toggleSidebar()" class="text-gray-500 hover:text-green-600 text-xl p-2"><i class="fas fa-bars"></i></button>
+                <h6 class="m-0 font-black text-gray-800 hidden md:block uppercase tracking-wider">Staff Identification</h6>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button onclick="toggleFullScreen()" class="text-gray-500 hover:text-green-600"><i class="fas fa-expand"></i></button>
+                <button onclick="toggleTheme()" class="text-gray-500 hover:text-green-600"><i class="fas fa-moon" id="themeIcon"></i></button>
+
+                <div class="dropdown">
+                    <button class="flex items-center gap-2 border-l ps-4" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name=Elena+Librarian&background=15803d&color=fff" class="w-10 h-10 rounded-full border-2 border-green-500">
+                        <div class="text-left hidden md:block">
+                            <p class="text-sm font-bold m-0 leading-none">Elena Gilbert</p>
+                            <small class="text-gray-400">Chief Librarian</small>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+                        <li><a class="dropdown-item rounded active" href="libraryprofile.html">My Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded text-danger font-bold" href="logout.html">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-6">
+            <div class="row g-4">
+                <div class="col-12 col-xl-4">
+                    <div class="card profile-card bg-white shadow-sm animate__animated animate__fadeInLeft">
+                        <div class="profile-header-bg"></div>
+                        <div class="avatar-wrapper flex flex-col md:flex-row items-center md:items-end gap-4">
+                            <img src="https://ui-avatars.com/api/?name=Elena+Gilbert&background=15803d&color=fff&size=200" class="avatar-img bg-white">
+                            <div class="pb-2 text-center md:text-left">
+                                <h3 class="text-2xl font-black text-gray-800 m-0">Elena Gilbert</h3>
+                                <p class="text-green-600 font-bold text-sm">Archival Specialist</p>
+                            </div>
+                        </div>
+                        
+                        <div class="p-4 md:p-5 pt-4">
+                            <div class="flex items-center gap-2 mb-6">
+                                <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                <span class="text-[10px] font-black text-green-700 uppercase tracking-widest">Active on Duty</span>
+                            </div>
+
+                            <div class="space-y-4">
+                                <div class="info-pill p-3 flex items-center gap-3">
+                                    <i class="fas fa-fingerprint text-green-600 w-5 text-center"></i>
+                                    <div><p class="text-[9px] font-black text-gray-400 m-0 uppercase">Staff ID</p><p class="text-sm font-bold m-0 text-gray-700">LIB-9921-X</p></div>
+                                </div>
+                                <div class="info-pill p-3 flex items-center gap-3">
+                                    <i class="fas fa-bookmark text-green-600 w-5 text-center"></i>
+                                    <div><p class="text-[9px] font-black text-gray-400 m-0 uppercase">Assigned Section</p><p class="text-sm font-bold m-0 text-gray-700">Reference & Periodicals</p></div>
+                                </div>
+                                <div class="info-pill p-3 flex items-center gap-3">
+                                    <i class="fas fa-calendar-alt text-green-600 w-5 text-center"></i>
+                                    <div><p class="text-[9px] font-black text-gray-400 m-0 uppercase">Member Since</p><p class="text-sm font-bold m-0 text-gray-700">Jan 2021</p></div>
+                                </div>
+                            </div>
+
+                            <button onclick="triggerPopup('Exporting staff ID credentials... Ready to print.')" class="btn btn-success w-full rounded-pill mt-6 py-3 font-bold shadow-lg transition hover:scale-105">
+                                Generate Digital Badge
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-8">
+                    <div class="card profile-card p-4 md:p-5 bg-white shadow-sm animate__animated animate__fadeInRight">
+                        <h5 class="font-black text-green-800 text-lg uppercase tracking-tight mb-4">Operational Performance</h5>
+                        
+                        <div class="row g-3 mb-6 text-center">
+                            <div class="col-6 col-md-3">
+                                <div class="p-4 border rounded-3xl bg-green-50">
+                                    <h4 class="font-black text-green-700 m-0">1.2K</h4>
+                                    <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-1">Catalogued</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="p-4 border rounded-3xl">
+                                    <h4 class="font-black text-gray-800 m-0">99%</h4>
+                                    <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-1">Accuracy</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="p-4 border rounded-3xl">
+                                    <h4 class="font-black text-gray-800 m-0">450</h4>
+                                    <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-1">Resolutions</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="p-4 border rounded-3xl bg-blue-50">
+                                    <h4 class="font-black text-blue-700 m-0">4.8</h4>
+                                    <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-1">Patron Rating</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h5 class="font-black text-green-800 text-lg uppercase tracking-tight mb-4">Current Assignments</h5>
+                        <div class="space-y-3">
+                            <div class="p-4 bg-gray-50 rounded-3xl border flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                                <div>
+                                    <p class="text-xs font-black text-gray-800 m-0">Quarterly Collection Audit</p>
+                                    <small class="text-[10px] text-gray-400 uppercase font-black">Deadline: 15 Jan 2026</small>
+                                </div>
+                                <span class="badge bg-white border text-blue-600 rounded-pill px-3 font-black text-[9px]">IN PROGRESS</span>
+                            </div>
+                            <div class="p-4 bg-gray-50 rounded-3xl border flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                                <div>
+                                    <p class="text-xs font-black text-gray-800 m-0">E-Resource License Renewal</p>
+                                    <small class="text-[10px] text-gray-400 uppercase font-black">Vendor: IEEE Xplore</small>
+                                </div>
+                                <span class="badge bg-white border text-orange-600 rounded-pill px-3 font-black text-[9px]">UPCOMING</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 pt-6 border-t">
+                            <h5 class="font-black text-green-800 text-lg uppercase tracking-tight mb-3">Librarian's Note</h5>
+                            <p class="text-sm text-gray-500 leading-relaxed italic">
+                                "Committed to maintaining a seamless intersection between physical archives and digital knowledge. I specialize in Dewey Decimal classification and managing high-traffic circulation periods with efficiency."
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="customAlert" class="alert alert-success shadow-2xl animate__animated fixed top-10 right-5 z-[2000] hidden" style="border-radius: 1rem; border-left: 5px solid #16a34a;">
+        <div class="flex items-center gap-3"><i class="fas fa-check-circle text-xl text-green-600"></i><span id="alertMsg" class="font-black text-sm"></span></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            if (window.innerWidth <= 991) {
+                sidebar.classList.toggle('mobile-show');
+                overlay.classList.toggle('active');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                document.getElementById('mainContent').classList.toggle('expanded');
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 991) {
+                document.getElementById('sidebar').classList.remove('mobile-show');
+                document.getElementById('overlay').classList.remove('active');
+            }
+        });
+
+        function toggleTheme() {
+            const body = document.getElementById('body');
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('dark-mode');
+            icon.className = body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
+            triggerPopup(body.classList.contains('dark-mode') ? 'Dark Mode Active' : 'Lite Mode Active');
+        }
+
+        function triggerPopup(msg) {
+            const alert = document.getElementById('customAlert');
+            document.getElementById('alertMsg').innerText = msg;
+            alert.classList.remove('hidden', 'animate__fadeOutRight');
+            alert.classList.add('animate__slideInRight');
+            setTimeout(() => {
+                alert.classList.replace('animate__slideInRight', 'animate__fadeOutRight');
+                setTimeout(() => alert.classList.add('hidden'), 500);
+            }, 3000);
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else document.exitFullscreen();
+        }
+    </script>
+</body>
+</html>

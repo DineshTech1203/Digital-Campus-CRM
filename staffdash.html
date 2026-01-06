@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard | Digital Campus CRM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --lite-green: #f0fdf4;
+            --deep-green: #166534;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 80px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--lite-green);
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* Dark Mode Theme Logic */
+        body.dark-mode { background-color: #0f172a; color: #f8fafc; }
+        .dark-mode .sidebar, .dark-mode .topbar, .dark-mode .card, .dark-mode .modal-content {
+            background-color: #1e293b !important; color: white !important; border-color: #334155 !important;
+        }
+        .dark-mode .menu-item { color: #94a3b8; }
+        .dark-mode .menu-item:hover, .dark-mode .menu-item.active { background-color: #334155; color: #4ade80; }
+        .dark-mode .bg-gray-50 { background-color: #111827 !important; }
+
+        /* Sidebar Alignment & Mobile Drawer Support */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            background-color: white;
+            z-index: 1001;
+            transition: var(--transition);
+            box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+        }
+
+        @media (max-width: 991px) {
+            .sidebar { left: calc(-1 * var(--sidebar-width)); }
+            .sidebar.mobile-show { left: 0; }
+            .main-content { margin-left: 0 !important; }
+            .sidebar-overlay {
+                display: none; position: fixed; inset: 0;
+                background: rgba(0,0,0,0.5); z-index: 1000;
+            }
+            .sidebar-overlay.active { display: block; }
+        }
+
+        .sidebar.collapsed { width: var(--sidebar-collapsed-width); }
+        .sidebar.collapsed .menu-text, .sidebar.collapsed .logo-text { display: none; }
+
+        .menu-item {
+            display: flex; align-items: center; padding: 12px 20px;
+            color: #64748b; text-decoration: none; transition: var(--transition);
+            border-radius: 8px; margin: 4px 12px; font-size: 1rem; font-weight: 700;
+        }
+        .menu-item.active { background-color: #dcfce7; color: var(--deep-green); }
+
+        .main-content { margin-left: var(--sidebar-width); transition: var(--transition); min-height: 100vh; }
+        .main-content.expanded { margin-left: var(--sidebar-collapsed-width); }
+
+        .topbar {
+            height: 70px; background: white; display: flex; align-items: center;
+            justify-content: space-between; padding: 0 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            position: sticky; top: 0; z-index: 999;
+        }
+
+        @media (min-width: 768px) { .topbar { padding: 0 30px; } }
+
+        /* Staff Specific Card Styling */
+        .staff-card { border: none; border-radius: 20px; transition: var(--transition); height: 100%; }
+        .staff-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+
+        .notif-bell { animation: ring 4s infinite; transform-origin: 50% 4px; }
+        @keyframes ring { 0%, 100% {transform: rotate(0)} 5%, 15%, 25% {transform: rotate(30deg)} 10%, 20%, 30% {transform: rotate(-28deg)} }
+
+        /* Mobile specific adjustments */
+        @media (max-width: 576px) {
+            .p-5 { padding: 1.5rem !important; }
+            h2.text-2xl { font-size: 1.25rem; }
+            .btn-success { width: 100%; }
+        }
+    </style>
+</head>
+<body id="body">
+
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="p-4 flex items-center mb-4">
+            <div class="bg-green-600 text-white p-2 rounded-lg flex items-center justify-center">
+                <i class="fas fa-chalkboard-teacher text-xl"></i>
+            </div>
+            <span class="logo-text font-bold text-xl ml-3 text-green-800 tracking-tight uppercase">Staff Panel</span>
+        </div>
+        <nav>
+            <a href="staffdash.html" class="menu-item active"><i class="fas fa-th-large w-6 text-xl"></i><span class="menu-text ml-3">Dashboard</span></a>
+            <a href="staffclass.html" class="menu-item"><i class="fas fa-book-reader w-6 text-xl"></i><span class="menu-text ml-3">My Classes</span></a>
+            <a href="staffattendance.html" class="menu-item"><i class="fas fa-user-check w-6 text-xl"></i><span class="menu-text ml-3">Attendance</span></a>
+            <a href="staffmark.html" class="menu-item"><i class="fas fa-marker w-6 text-xl"></i><span class="menu-text ml-3">Grade Entry</span></a>
+            <a href="staffassign.html" class="menu-item"><i class="fas fa-file-upload w-6 text-xl"></i><span class="menu-text ml-3">Assignments</span></a>
+            <a href="stafftable.html" class="menu-item"><i class="fas fa-calendar-alt w-6 text-xl"></i><span class="menu-text ml-3">Time Table</span></a>
+            <a href="staffleave.html" class="menu-item"><i class="fas fa-calendar-minus w-6 text-xl"></i><span class="menu-text ml-3">Leave Manage</span></a>
+            <a href="staffreport.html" class="menu-item"><i class="fas fa-chart-bar w-6 text-xl"></i><span class="menu-text ml-3">Reports</span></a>
+            <a href="staffstdport.html" class="menu-item"><i class="fas fa-id-badge w-6 text-xl"></i><span class="menu-text ml-3">Portfolio</span></a>
+            <a href="staffcomm.html" class="menu-item"><i class="fas fa-comments w-6 text-xl"></i><span class="menu-text ml-3">Communication</span></a>
+        </nav>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        
+        <header class="topbar">
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleSidebar()" class="text-gray-500 hover:text-green-600 text-xl p-2"><i class="fas fa-bars"></i></button>
+                <div class="hidden md:flex items-center bg-gray-100 rounded-full px-4 py-2">
+                    <i class="fas fa-search text-gray-400"></i>
+                    <input type="text" placeholder="Search tasks..." class="bg-transparent border-none outline-none ml-2 text-sm w-48 xl:w-64">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleFullScreen()" class="hidden sm:block text-gray-500 hover:text-green-600 p-2"><i class="fas fa-expand"></i></button>
+                
+                <div class="dropdown">
+                    <button class="relative text-gray-500 hover:text-green-600 p-2" data-bs-toggle="dropdown">
+                        <i class="fas fa-bell notif-bell"></i>
+                        <span class="badge rounded-pill bg-danger absolute top-1 right-1 text-[8px]">3</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-3 animate__animated animate__fadeIn" style="width: 250px; border-radius: 1rem;">
+                        <li class="p-2 border-b font-bold text-green-800">Faculty Alerts</li>
+                        <li class="text-[10px] py-2">HOD approved your leave request</li>
+                    </ul>
+                </div>
+
+                <button onclick="toggleTheme()" class="p-2 text-gray-500 hover:text-green-600">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </button>
+
+                <div class="dropdown">
+                    <button class="flex items-center gap-2 border-l pl-4" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name=Dinesh+Vediyappan&background=16a34a&color=fff" class="w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-green-500">
+                        <div class="text-left hidden sm:block">
+                            <p class="text-sm font-bold m-0 leading-none text-gray-800">Dinesh V.</p>
+                            <small class="text-gray-400 text-[10px]">Asst. Professor</small>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2 animate__animated animate__fadeIn" style="border-radius: 1rem;">
+                        <li><a class="dropdown-item rounded" href="staffprofile.html">Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded text-danger font-bold" href="logout.html">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+                <div class="animate__animated animate__fadeInLeft">
+                    <h2 class="text-2xl font-bold text-gray-800">Faculty Dashboard</h2>
+                    <p class="text-gray-500 text-sm">Welcome back, Prof. Dinesh.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 animate__animated animate__fadeInRight w-full sm:w-auto">
+                    <button onclick="triggerPopup('Syncing Data...')" class="btn btn-outline-success rounded-pill px-4 font-bold border-2 flex-grow sm:flex-grow-0 text-sm">
+                        <i class="fas fa-sync-alt mr-1"></i> Refresh
+                    </button>
+                    <button onclick="openAnnounceModal()" class="btn btn-success rounded-pill px-4 shadow-lg font-bold flex-grow sm:flex-grow-0 text-sm">
+                        <i class="fas fa-bullhorn mr-1"></i> Quick Announce
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-6">
+                <div class="col-12 col-lg-6">
+                    <div class="card staff-card p-4 md:p-5 bg-white animate__animated animate__zoomIn shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <h5 class="font-black text-green-800 text-sm md:text-base uppercase tracking-tight">Next Class Snapshot</h5>
+                            <span class="badge bg-green-100 text-green-700 rounded-pill px-3 py-2 text-[9px] font-bold">IN 15 MINS</span>
+                        </div>
+                        <div class="p-4 bg-green-50 rounded-2xl border border-green-100 mb-4">
+                            <h3 class="text-lg font-black text-green-900 mb-1">Advanced Java (MCA-II)</h3>
+                            <p class="text-xs text-gray-600 m-0"><i class="fas fa-map-marker-alt mr-2"></i> Room: CL-01 | 10:00 AM</p>
+                        </div>
+                        <button onclick="location.href='staffattendance.html'" class="btn btn-success w-full rounded-pill p-3 font-bold shadow-lg text-sm">Take Attendance Now</button>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="card staff-card p-4 md:p-5 bg-white animate__animated animate__zoomIn shadow-sm" style="animation-delay: 0.1s;">
+                        <h5 class="font-black text-green-800 text-sm md:text-base uppercase tracking-tight mb-4">Pending Tasks</h5>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl border">
+                                <div>
+                                    <p class="font-bold text-xs m-0">Grade Lab Assignments</p>
+                                    <small class="text-red-500 font-bold text-[10px]">Due: Today</small>
+                                </div>
+                                <button onclick="location.href='staffmark.html'" class="btn btn-xs btn-dark rounded-pill px-3 text-[10px] font-bold">Grade</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12 col-md-4">
+                    <div class="card staff-card p-4 bg-white shadow-sm">
+                        <h6 class="font-black text-orange-600 uppercase text-[10px] mb-3 tracking-widest">Student Alerts</h6>
+                        <div class="p-3 border-l-4 border-orange-500 bg-orange-50 rounded-r-xl">
+                            <p class="text-xs font-bold m-0 text-orange-900">Attendance Warning</p>
+                            <p class="text-[10px] text-gray-500 m-0">5 students falling below 75%.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="card staff-card p-4 bg-white shadow-sm">
+                        <h6 class="font-black text-blue-800 uppercase text-[10px] mb-3 tracking-widest">Leave Status</h6>
+                        <div class="text-center py-2">
+                            <h2 class="text-xl font-black text-blue-600">Approved ✅</h2>
+                            <small class="text-gray-400 font-bold">CASUAL LEAVE: JAN 12</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="card staff-card p-4 bg-purple-700 text-white shadow-sm">
+                        <h6 class="font-black text-purple-200 uppercase text-[10px] mb-3 tracking-widest">Campus News</h6>
+                        <p class="text-xs font-bold m-0">Annual Tech Fest 2025</p>
+                        <p class="text-[10px] text-purple-100 opacity-80">Scheduled for March 15th.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal fade" id="announceModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered px-3">
+            <div class="modal-content rounded-3xl border-0 shadow-2xl">
+                <div class="modal-header border-0 pb-0"><h5 class="modal-title font-bold text-green-800">Class Announcement</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body p-4">
+                    <form id="annForm" class="space-y-4">
+                        <select class="form-select rounded-pill p-3 text-sm bg-gray-50 border-0" required><option disabled selected>Target Class</option><option>MCA-II (Sec A)</option></select>
+                        <textarea placeholder="Message..." class="form-control rounded-2xl p-3 text-sm bg-gray-50 border-0" rows="4" required></textarea>
+                        <button type="submit" class="btn btn-success w-full rounded-pill p-3 font-bold mt-2 shadow-lg">Broadcast Now</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="customAlert" class="alert alert-success shadow-2xl animate__animated fixed top-5 right-5 z-[2000] hidden" style="border-radius: 1rem;">
+        <div class="flex items-center gap-3"><i class="fas fa-check-circle text-xl"></i><span id="alertMsg" class="font-bold"></span></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const overlay = document.getElementById('overlay');
+            if (window.innerWidth <= 991) {
+                sidebar.classList.toggle('mobile-show');
+                overlay.classList.toggle('active');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 991) {
+                document.getElementById('sidebar').classList.remove('mobile-show');
+                document.getElementById('overlay').classList.remove('active');
+            }
+        });
+
+        function toggleTheme() {
+            const body = document.getElementById('body');
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('dark-mode');
+            icon.className = body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
+            triggerPopup(body.classList.contains('dark-mode') ? 'Dark Mode' : 'Light Mode');
+        }
+
+        function triggerPopup(msg) {
+            const alert = document.getElementById('customAlert');
+            document.getElementById('alertMsg').innerText = msg;
+            alert.classList.remove('hidden', 'animate__fadeOutRight');
+            alert.classList.add('animate__slideInRight');
+            setTimeout(() => {
+                alert.classList.replace('animate__slideInRight', 'animate__fadeOutRight');
+                setTimeout(() => alert.classList.add('hidden'), 500);
+            }, 3000);
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else document.exitFullscreen();
+        }
+
+        function openAnnounceModal() { new bootstrap.Modal(document.getElementById('announceModal')).show(); }
+
+        document.getElementById('annForm').onsubmit = function(e) {
+            e.preventDefault();
+            triggerPopup('Message Broadcasted!');
+            bootstrap.Modal.getInstance(document.getElementById('announceModal')).hide();
+            this.reset();
+        };
+    </script>
+</body>
+</html>

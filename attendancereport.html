@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Reports | Digital Campus CRM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --lite-green: #f0fdf4;
+            --deep-green: #166534;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 80px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--lite-green);
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* Theme Logic */
+        body.dark-mode { background-color: #0f172a; color: #f8fafc; }
+        .dark-mode .sidebar, .dark-mode .topbar, .dark-mode .card, .dark-mode .modal-content, .dark-mode .list-group-item {
+            background-color: #1e293b !important; color: white !important; border-color: #334155 !important;
+        }
+        .dark-mode .menu-item { color: #94a3b8; }
+        .dark-mode .menu-item:hover, .dark-mode .menu-item.active { background-color: #334155; color: #4ade80; }
+        .dark-mode .bg-gray-50, .dark-mode .bg-blue-100, .dark-mode .bg-green-100 { background-color: #111827 !important; border-color: #334155 !important; }
+
+        /* Sidebar Alignment & Mobile Support */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            background-color: white;
+            z-index: 1100;
+            transition: var(--transition);
+            box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+        }
+
+        @media (max-width: 991px) {
+            .sidebar { left: calc(-1 * var(--sidebar-width)); }
+            .sidebar.mobile-show { left: 0; }
+            .main-content { margin-left: 0 !important; }
+            .sidebar-overlay {
+                display: none; position: fixed; inset: 0;
+                background: rgba(0,0,0,0.5); z-index: 1050;
+            }
+            .sidebar-overlay.active { display: block; }
+        }
+
+        .sidebar.collapsed { width: var(--sidebar-collapsed-width); }
+        .sidebar.collapsed .menu-text, .sidebar.collapsed .logo-text { display: none; }
+
+        .menu-item {
+            display: flex; align-items: center; padding: 12px 20px;
+            color: #64748b; text-decoration: none; transition: var(--transition);
+            border-radius: 8px; margin: 4px 12px; font-size: 1rem; font-weight: 700;
+        }
+        .menu-item.active { background-color: #dcfce7; color: var(--deep-green); }
+
+        .main-content { margin-left: var(--sidebar-width); transition: var(--transition); min-height: 100vh; }
+        .main-content.expanded { margin-left: var(--sidebar-collapsed-width); }
+
+        .topbar {
+            height: 70px; background: white; display: flex; align-items: center;
+            justify-content: space-between; padding: 0 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            position: sticky; top: 0; z-index: 999;
+        }
+        @media (min-width: 768px) { .topbar { padding: 0 30px; } }
+
+        /* Reports Specific UI */
+        .report-card { border: none; border-radius: 24px; transition: var(--transition); height: 100%; }
+        .report-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.08); }
+        .chart-container { position: relative; height: 250px; width: 100%; }
+
+        /* --- MOBILE RESPONSIVE TABLE FIX --- */
+        @media (max-width: 767px) {
+            .responsive-table-container thead { display: none; }
+            .responsive-table-container td {
+                display: block;
+                text-align: right;
+                padding-left: 50%;
+                position: relative;
+                border-bottom: 1px solid #f1f5f9;
+                min-height: 45px;
+                padding-top: 12px;
+            }
+            .responsive-table-container td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 15px;
+                width: 45%;
+                text-align: left;
+                font-weight: 700;
+                color: #64748b;
+                font-size: 0.7rem;
+                text-transform: uppercase;
+            }
+            .data-row {
+                display: block;
+                margin-bottom: 20px;
+                border: 1px solid #e2e8f0;
+                border-radius: 20px;
+                background: white;
+                overflow: hidden;
+            }
+            .dark-mode .data-row { background: #1e293b; border-color: #334155; }
+            .flex-mobile-end { justify-content: flex-end; display: flex; }
+        }
+
+        .notif-bell { animation: ring 4s infinite; transform-origin: 50% 4px; }
+        @keyframes ring { 0%, 100% {transform: rotate(0)} 1%, 3%, 5% {transform: rotate(30deg)} 2%, 4%, 6% {transform: rotate(-28deg)} }
+    </style>
+</head>
+<body id="body">
+
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="p-4 flex items-center mb-4">
+            <div class="bg-green-700 text-white p-2 rounded-lg flex items-center justify-center" style="min-width: 40px;">
+                <i class="fas fa-fingerprint text-xl"></i>
+            </div>
+            <span class="logo-text font-bold text-xl ml-3 text-green-900 uppercase tracking-tight">Attendance Hub</span>
+        </div>
+        <nav>
+            <a href="attendancedash.html" class="menu-item"><i class="fas fa-th-large w-6 text-xl"></i><span class="menu-text ml-3">Dashboard</span></a>
+            <a href="attendancemarket.html" class="menu-item"><i class="fas fa-users-cog w-6 text-xl"></i><span class="menu-text ml-3">Bulk Marking Tool</span></a>
+            <a href="attendancereport.html" class="menu-item active"><i class="fas fa-file-alt w-6 text-xl"></i><span class="menu-text ml-3">Attendance Reports</span></a>
+            <a href="attendanceleave.html" class="menu-item"><i class="fas fa-calendar-minus w-6 text-xl"></i><span class="menu-text ml-3">Leave Request Mgt</span></a>
+            <a href="attendancebio.html" class="menu-item"><i class="fas fa-sync-alt w-6 text-xl"></i><span class="menu-text ml-3">Bio-metric Sync</span></a>
+        </nav>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        
+        <header class="topbar">
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleSidebar()" class="text-gray-500 hover:text-green-600 text-xl p-2"><i class="fas fa-bars"></i></button>
+                <div class="hidden md:flex items-center bg-gray-100 rounded-full px-4 py-2">
+                    <i class="fas fa-search text-gray-400"></i>
+                    <input type="text" placeholder="Search archive reports..." class="bg-transparent border-none outline-none ml-2 text-sm w-48 lg:w-64">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleFullScreen()" class="hidden sm:block text-gray-500 hover:text-green-600 p-2"><i class="fas fa-expand"></i></button>
+                <div class="dropdown">
+                    <button class="relative text-gray-500 hover:text-green-600 p-2" data-bs-toggle="dropdown"><i class="fas fa-bell notif-bell"></i><span class="badge rounded-pill bg-danger absolute top-1 right-1 text-[8px]">1</span></button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-3 animate__animated animate__fadeIn" style="width: 250px; border-radius: 1rem;">
+                        <li class="p-2 border-b font-bold text-green-800 text-xs">Report Alert</li>
+                        <li class="text-[10px] py-2">Monthly Trend Report is ready.</li>
+                    </ul>
+                </div>
+                <button onclick="toggleTheme()" class="p-2 text-gray-500 hover:text-green-600"><i class="fas fa-moon" id="themeIcon"></i></button>
+
+                <div class="dropdown">
+                    <button class="flex items-center gap-2 border-l ps-2 md:ps-4" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name=Admin+Attendance&background=16a34a&color=fff" class="w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-green-500">
+                        <div class="text-left hidden sm:block">
+                            <p class="text-xs font-bold m-0 leading-none">Admin</p>
+                            <small class="text-gray-400 text-[10px]">Reporting Engine</small>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+                        <li><a class="dropdown-item rounded text-sm" href="attendprofile.html">Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded text-danger font-bold text-sm" href="logout.html">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-6">
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-8 gap-4">
+                <div class="animate__animated animate__fadeInLeft">
+                    <h2 class="text-2xl font-bold text-gray-800">Intelligence & Reports</h2>
+                    <p class="text-gray-500 text-sm">Generate compliance audits and trend analytics.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 animate__animated animate__fadeInRight w-full md:w-auto">
+                    <button onclick="window.print()" class="btn btn-outline-dark rounded-pill px-4 font-bold border-2 text-sm flex-grow sm:flex-grow-0">
+                        <i class="fas fa-print mr-1"></i> Print
+                    </button>
+                    <button onclick="openScheduleModal()" class="btn btn-success rounded-pill px-4 shadow-lg font-bold text-sm flex-grow sm:flex-grow-0">
+                        <i class="fas fa-calendar-check mr-1"></i> Schedule
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-8">
+                <div class="col-12 col-lg-4">
+                    <div class="card report-card p-4 md:p-5 bg-white shadow-sm animate__animated animate__zoomIn">
+                        <h5 class="font-bold text-blue-900 mb-6 border-b pb-2 text-sm md:text-base">Report Parameters</h5>
+                        <form id="reportForm" class="space-y-4">
+                            <div>
+                                <label class="text-[9px] font-black text-gray-400 ml-2 uppercase">Report Type</label>
+                                <select class="form-select rounded-pill p-3 text-xs bg-gray-50 border-0 font-bold w-full" id="reportType" required>
+                                    <option>Course-wise Performance</option>
+                                    <option>Student-wise Summary</option>
+                                    <option>Threshold Violation (Under 75%)</option>
+                                </select>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-6"><input type="date" class="form-control rounded-pill p-3 text-[10px] bg-gray-50 border-0" value="2025-12-01"></div>
+                                <div class="col-6"><input type="date" class="form-control rounded-pill p-3 text-[10px] bg-gray-50 border-0" value="2025-12-30"></div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-full rounded-pill p-3 font-bold shadow text-xs uppercase tracking-wider">Generate Now</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-8">
+                    <div class="card report-card p-4 md:p-5 bg-white shadow-sm animate__animated animate__fadeInRight">
+                        <h5 class="font-bold text-green-800 mb-4 text-sm md:text-base">Presence Trends (%)</h5>
+                        <div class="chart-container">
+                            <canvas id="attendanceTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-8">
+                <div class="col-12 col-lg-7">
+                    <div class="card report-card p-2 md:p-4 bg-white shadow-sm animate__animated animate__fadeInLeft h-full">
+                        <div class="flex justify-between items-center p-3 mb-2">
+                            <h5 class="font-bold text-red-700 m-0 text-sm md:text-base"><i class="fas fa-exclamation-triangle mr-1"></i> Threshold Violations</h5>
+                            <button onclick="triggerPopup('Warnings sent')" class="btn btn-sm btn-outline-danger rounded-pill px-3 font-black text-[9px] uppercase">Bulk Warn</button>
+                        </div>
+                        <div class="responsive-table-container">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-gray-50 text-[10px] uppercase text-gray-400 font-black">
+                                    <tr>
+                                        <th class="ps-4">Roll No</th>
+                                        <th>Student</th>
+                                        <th>Current %</th>
+                                        <th class="text-center">Missed</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm">
+                                    <tr class="data-row">
+                                        <td data-label="Roll No" class="ps-4 font-bold text-xs">MCA24-08010</td>
+                                        <td data-label="Student" class="text-gray-700">Arun Kumar</td>
+                                        <td data-label="Current %"><span class="text-red-500 font-black">74.2%</span></td>
+                                        <td data-label="Missed" class="text-center">
+                                            <span class="font-black text-gray-800 flex-mobile-end">04</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-5">
+                    <div class="card report-card p-4 md:p-5 bg-white shadow-sm animate__animated animate__fadeInRight h-full">
+                        <div class="flex justify-between items-center mb-4">
+                            <h5 class="font-bold text-blue-900 m-0 text-sm md:text-base"><i class="fas fa-user-shield mr-1"></i> Audit Trail</h5>
+                            <button onclick="triggerPopup('Opening Logs...')" class="text-blue-600 font-bold text-[10px] uppercase">View All</button>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="p-3 bg-gray-50 rounded-2xl flex items-center gap-3 border">
+                                <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center shrink-0"><i class="fas fa-edit text-blue-600 text-[10px]"></i></div>
+                                <div class="text-left">
+                                    <p class="text-[11px] font-bold m-0 text-gray-800">Manual Override: AK-08010</p>
+                                    <small class="text-[9px] text-gray-400 font-bold uppercase">By: Admin | 09:45 AM</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card report-card p-2 md:p-4 bg-white shadow-sm animate__animated animate__fadeInUp">
+                <h5 class="font-bold text-gray-800 p-3 mb-2"><i class="fas fa-file-invoice mr-1 text-blue-600"></i> Report Archive</h5>
+                <div class="responsive-table-container">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-gray-50 text-[10px] uppercase text-gray-400 font-black">
+                            <tr>
+                                <th class="ps-4">Report Name</th>
+                                <th>Date Generated</th>
+                                <th>Category</th>
+                                <th class="text-center">Download</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <tr class="data-row">
+                                <td data-label="Report Name" class="ps-4 font-bold text-gray-800">Dec_Final_Compliance_Report</td>
+                                <td data-label="Date">30 Dec 2025</td>
+                                <td data-label="Category"><span class="badge bg-green-100 text-green-700 rounded-pill px-3 text-[9px] font-black uppercase">Compliance</span></td>
+                                <td data-label="Download" class="text-center">
+                                    <div class="flex gap-2 justify-end md:justify-center flex-mobile-end">
+                                        <button onclick="triggerPopup('Downloading PDF...')" class="text-red-500 border rounded-circle p-1 px-2"><i class="fas fa-file-pdf"></i></button>
+                                        <button onclick="triggerPopup('Downloading Excel...')" class="text-green-600 border rounded-circle p-1 px-2"><i class="fas fa-file-excel"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal fade" id="scheduleModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered px-3">
+            <div class="modal-content rounded-3xl border-0 shadow-2xl">
+                <div class="modal-header border-0 pb-0"><h5 class="modal-title font-bold text-green-800">Scheduler</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body p-4">
+                    <form id="scheduleForm" class="space-y-4">
+                        <select class="form-select rounded-pill p-3 text-sm bg-gray-50 border-0 font-bold">
+                            <option>Daily EOD Roster</option>
+                            <option>Weekly Compliance Audit</option>
+                        </select>
+                        <input type="email" placeholder="Recipient Email" class="form-control rounded-pill p-3 text-sm bg-gray-50 border-0 font-bold" required>
+                        <button type="submit" class="btn btn-success w-full rounded-pill p-3 font-black uppercase tracking-wider shadow-lg">Activate</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="customAlert" class="alert alert-success shadow-2xl animate__animated fixed top-5 right-5 z-[2000] hidden" style="border-radius: 1rem;">
+        <div class="flex items-center gap-3"><i class="fas fa-check-circle text-xl"></i><span id="alertMsg" class="font-bold"></span></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const overlay = document.getElementById('overlay');
+            if (window.innerWidth <= 991) {
+                sidebar.classList.toggle('mobile-show');
+                overlay.classList.toggle('active');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 991) {
+                document.getElementById('sidebar').classList.remove('mobile-show');
+                document.getElementById('overlay').classList.remove('active');
+            }
+        });
+
+        function toggleTheme() {
+            const body = document.getElementById('body');
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('dark-mode');
+            icon.className = body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
+            triggerPopup(body.classList.contains('dark-mode') ? 'Dark Mode Active' : 'Lite Mode Active');
+        }
+
+        function triggerPopup(msg) {
+            const alert = document.getElementById('customAlert');
+            document.getElementById('alertMsg').innerText = msg;
+            alert.classList.remove('hidden', 'animate__fadeOutRight');
+            alert.classList.add('animate__slideInRight');
+            setTimeout(() => {
+                alert.classList.replace('animate__slideInRight', 'animate__fadeOutRight');
+                setTimeout(() => alert.classList.add('hidden'), 500);
+            }, 3000);
+        }
+
+        function openScheduleModal() { new bootstrap.Modal(document.getElementById('scheduleModal')).show(); }
+        function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+
+        window.addEventListener('load', function() {
+            const ctx = document.getElementById('attendanceTrendChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Dec 24', 'Dec 25', 'Dec 26', 'Dec 27', 'Dec 28', 'Dec 29', 'Dec 30'],
+                    datasets: [{
+                        data: [94, 91, 88, 76, 82, 89, 92],
+                        borderColor: '#16a34a',
+                        backgroundColor: 'rgba(22, 163, 74, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { min: 60, max: 100 } }
+                }
+            });
+        });
+
+        document.getElementById('reportForm').onsubmit = function(e) {
+            e.preventDefault();
+            triggerPopup('Report Generation Queued');
+        };
+    </script>
+</body>
+</html>

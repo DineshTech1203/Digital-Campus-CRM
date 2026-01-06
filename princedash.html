@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Principal Command Center | Digital Campus CRM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --lite-green: #f0fdf4;
+            --deep-green: #166534;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 80px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--lite-green);
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* Dark Mode Theme Logic */
+        body.dark-mode {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .dark-mode .sidebar, .dark-mode .topbar, .dark-mode .card, .dark-mode .modal-content {
+            background-color: #1e293b !important;
+            color: white !important;
+            border-color: #334155 !important;
+        }
+        .dark-mode .menu-item { color: #94a3b8; }
+        .dark-mode .menu-item:hover, .dark-mode .menu-item.active { background-color: #334155; color: #4ade80; }
+        .dark-mode .bg-gray-50 { background-color: #0f172a !important; }
+
+        /* Sidebar Alignment & Mobile Responsiveness */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background-color: white;
+            z-index: 1050;
+            transition: var(--transition);
+            box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+        }
+
+        @media (max-width: 991px) {
+            .sidebar { left: calc(-1 * var(--sidebar-width)); }
+            .sidebar.mobile-show { left: 0; }
+            .main-content { margin-left: 0 !important; }
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.5);
+                z-index: 1040;
+            }
+            .sidebar-overlay.active { display: block; }
+        }
+
+        .sidebar.collapsed { width: var(--sidebar-collapsed-width); }
+        .sidebar.collapsed .menu-text, .sidebar.collapsed .logo-text { display: none; }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #64748b;
+            text-decoration: none;
+            transition: var(--transition);
+            border-radius: 8px;
+            margin: 4px 12px;
+            font-size: 1rem; 
+            font-weight: 700; 
+        }
+        .menu-item.active { background-color: #dcfce7; color: var(--deep-green); }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            transition: var(--transition);
+            min-height: 100vh;
+        }
+        .main-content.expanded { margin-left: var(--sidebar-collapsed-width); }
+
+        .topbar {
+            height: 70px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        @media (min-width: 768px) { .topbar { padding: 0 30px; } }
+
+        .kpi-card { 
+            border: 0; 
+            border-radius: 1.5rem; 
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            transition: var(--transition);
+        }
+        .kpi-card:hover { transform: translateY(-5px); }
+        
+        .stat-icon { 
+            width: 48px; height: 48px; 
+            border-radius: 12px; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 18px; 
+        }
+
+        /* Approval List Responsiveness */
+        .approval-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 1.25rem;
+            margin-bottom: 0.75rem;
+            transition: var(--transition);
+        }
+        .dark-mode .approval-item { background: #1e293b; border: 1px solid #334155; }
+
+        @media (max-width: 576px) {
+            .approval-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            .approval-actions { width: 100%; display: flex; justify-content: flex-end; gap: 0.5rem; }
+        }
+
+        .notif-bell { animation: ring 4s infinite; transform-origin: 50% 4px; }
+        @keyframes ring { 0%, 100% {transform: rotate(0)} 1%, 3%, 5% {transform: rotate(30deg)} 2%, 4%, 6% {transform: rotate(-28deg)} }
+    </style>
+</head>
+<body id="body">
+
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="p-4 flex items-center mb-4">
+            <div class="bg-green-600 text-white p-2 rounded-lg flex items-center justify-center">
+                <i class="fas fa-university text-xl"></i>
+            </div>
+            <span class="logo-text font-black text-xl ml-3 text-green-900 tracking-tight uppercase">DREZOC</span>
+        </div>
+        <nav>
+            <a href="princedash.html" class="menu-item active"><i class="fas fa-th-large w-6 text-xl"></i><span class="menu-text ml-3">Dashboard</span></a>
+            <a href="princestaffmanage.html" class="menu-item"><i class="fas fa-users-cog w-6 text-xl"></i><span class="menu-text ml-3">Staff Management</span></a>
+            <a href="princestudentanal.html" class="menu-item"><i class="fas fa-chart-line w-6 text-xl"></i><span class="menu-text ml-3">Student Analytical</span></a>
+            <a href="princehod.html" class="menu-item"><i class="fas fa-sitemap w-6 text-xl"></i><span class="menu-text ml-3">HOD/Department</span></a>
+            <a href="princereport.html" class="menu-item"><i class="fas fa-file-invoice w-6 text-xl"></i><span class="menu-text ml-3">Reports & Audits</span></a>
+            <a href="princeannounce.html" class="menu-item"><i class="fas fa-bullhorn w-6 text-xl"></i><span class="menu-text ml-3">Announcements</span></a>
+            <a href="princesetting.html" class="menu-item"><i class="fas fa-cog w-6 text-xl"></i><span class="menu-text ml-3">Settings</span></a>
+            <a href="princecomms.html" class="menu-item"><i class="fas fa-comments w-6 text-xl"></i><span class="menu-text ml-3">Messaging/Comms</span></a>
+        </nav>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        
+        <header class="topbar">
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleSidebar()" class="text-gray-500 hover:text-green-600 text-xl p-2"><i class="fas fa-bars"></i></button>
+                <div class="hidden lg:flex items-center bg-gray-100 rounded-full px-4 py-2">
+                    <i class="fas fa-search text-gray-400"></i>
+                    <input type="text" placeholder="Search insights..." class="bg-transparent border-none outline-none ml-2 text-sm w-48 xl:w-64">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleFullScreen()" class="hidden sm:block text-gray-500 hover:text-green-600 p-2"><i class="fas fa-expand"></i></button>
+                
+                <div class="dropdown">
+                    <button class="relative text-gray-500 hover:text-green-600 p-2" data-bs-toggle="dropdown">
+                        <i class="fas fa-bell notif-bell"></i>
+                        <span class="badge rounded-pill bg-danger absolute top-1 right-1 text-[8px]">4</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 animate__animated animate__fadeIn p-2" style="width: 280px; border-radius: 1rem;">
+                        <li class="p-3 border-b font-bold text-green-800">Executive Alerts</li>
+                        <li><a class="dropdown-item py-2 text-sm" href="#">Financial Audit Alert: Q3 Pending</a></li>
+                        <li><a class="dropdown-item py-2 text-sm" href="#">New Leave Request: Dr. Raman</a></li>
+                    </ul>
+                </div>
+
+                <button onclick="toggleTheme()" class="p-2 text-gray-500 hover:text-green-600">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </button>
+
+                <div class="dropdown">
+                    <button class="flex items-center gap-2 border-l pl-4" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name=Edward+Jenner&background=16a34a&color=fff" class="w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-green-500">
+                        <div class="text-left hidden sm:block">
+                            <p class="text-sm font-bold m-0 leading-none">Dr. Edward</p>
+                            <small class="text-gray-400 text-[10px]">Principal</small>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" style="border-radius: 1rem;">
+                        <li><a class="dropdown-item rounded" href="princeprofile.html">Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded text-danger font-bold" href="logout.html">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+                <div class="animate__animated animate__fadeInLeft">
+                    <h2 class="text-2xl font-bold text-gray-800">Executive Dashboard</h2>
+                    <p class="text-gray-500 text-sm">Institutional performance and oversight.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 animate__animated animate__fadeInRight w-full sm:w-auto">
+                    <button onclick="triggerPopup('Data Synced Successfully')" class="btn btn-outline-success rounded-pill px-4 font-bold border-2 flex-grow sm:flex-grow-0 text-sm">
+                        <i class="fas fa-sync-alt mr-1"></i> Refresh
+                    </button>
+                    <button class="btn btn-success rounded-pill px-4 shadow-lg flex items-center justify-center flex-grow sm:flex-grow-0 text-sm" data-bs-toggle="modal" data-bs-target="#announceModal">
+                        <i class="fas fa-bullhorn mr-2"></i> Announce
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-3 md:g-4 mb-8">
+                <div class="col-6 col-xl-3">
+                    <div class="card kpi-card p-3 md:p-4 bg-white h-full">
+                        <div class="stat-icon bg-blue-50 text-blue-600 mb-2"><i class="fas fa-user-graduate"></i></div>
+                        <p class="text-[10px] md:text-xs font-bold text-gray-400 uppercase mb-1">Enrollment</p>
+                        <h3 class="text-xl md:text-2xl font-black text-gray-800">4,285</h3>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card kpi-card p-3 md:p-4 bg-white h-full">
+                        <div class="stat-icon bg-green-50 text-green-600 mb-2"><i class="fas fa-chalkboard-teacher"></i></div>
+                        <p class="text-[10px] md:text-xs font-bold text-gray-400 uppercase mb-1">Faculty</p>
+                        <h3 class="text-xl md:text-2xl font-black text-gray-800">312</h3>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card kpi-card p-3 md:p-4 bg-white h-full">
+                        <div class="stat-icon bg-orange-50 text-orange-600 mb-2"><i class="fas fa-wallet"></i></div>
+                        <p class="text-[10px] md:text-xs font-bold text-gray-400 uppercase mb-1">Revenue</p>
+                        <h3 class="text-xl md:text-2xl font-black text-gray-800">₹ 1.2Cr</h3>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="card kpi-card p-3 md:p-4 bg-emerald-800 text-white h-full">
+                        <p class="text-[10px] md:text-xs font-bold text-emerald-200 uppercase mb-2">Live Status</p>
+                        <div class="text-[10px] md:text-xs space-y-1">
+                            <div class="flex justify-between border-b border-emerald-700 pb-1"><span>Attn.</span><span>94%</span></div>
+                            <div class="flex justify-between"><span>Lab</span><span>78%</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-8 order-2 order-lg-1">
+                    <div class="card kpi-card p-4 bg-white">
+                        <h5 class="font-bold text-gray-800 mb-4 text-lg">Institutional Growth Matrix</h5>
+                        <div style="position: relative; height: 300px; width: 100%;">
+                            <canvas id="growthChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 order-1 order-lg-2">
+                    <div class="card kpi-card p-4 bg-white">
+                        <h5 class="font-bold text-red-700 mb-4 text-lg"><i class="fas fa-stamp mr-2"></i> Approvals</h5>
+                        <div class="space-y-2">
+                            <div class="approval-item">
+                                <div>
+                                    <p class="text-sm font-bold m-0 text-gray-800">Library Budget</p>
+                                    <small class="text-gray-400">Amount: ₹ 2.5 Lakhs</small>
+                                </div>
+                                <div class="approval-actions">
+                                    <button onclick="triggerPopup('Budget Approved')" class="btn btn-sm btn-success rounded-circle w-8 h-8 p-0"><i class="fas fa-check text-xs"></i></button>
+                                    <button onclick="triggerPopup('Request Denied')" class="btn btn-sm btn-outline-danger rounded-circle w-8 h-8 p-0"><i class="fas fa-times text-xs"></i></button>
+                                </div>
+                            </div>
+                            
+                            <div class="approval-item">
+                                <div>
+                                    <p class="text-sm font-bold m-0 text-gray-800">Sports Schedule</p>
+                                    <small class="text-gray-400">Event: Internal Meet</small>
+                                </div>
+                                <div class="approval-actions">
+                                    <button onclick="triggerPopup('Schedule Approved')" class="btn btn-sm btn-success rounded-circle w-8 h-8 p-0"><i class="fas fa-check text-xs"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-light w-full rounded-pill mt-3 text-xs font-bold py-2 border">View All Requests</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal fade" id="announceModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered px-3">
+            <div class="modal-content rounded-3xl border-0 shadow-2xl">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title font-bold text-green-800">Global Announcement</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="announceForm" class="space-y-4">
+                        <input type="text" placeholder="Announcement Heading" class="form-control rounded-pill p-3 text-sm bg-gray-50 border-0" required>
+                        <textarea placeholder="Write message..." class="form-control rounded-2xl p-3 text-sm bg-gray-50 border-0" rows="4" required></textarea>
+                        <button type="submit" class="btn btn-success w-full rounded-pill p-3 font-bold mt-2 shadow-lg">Broadcast Now</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="customAlert" class="alert alert-success shadow-2xl animate__animated fixed top-5 right-5 z-[2000] hidden" style="border-radius: 1rem;">
+        <div class="flex items-center gap-3"><i class="fas fa-check-circle text-xl"></i><span id="alertMsg" class="font-bold"></span></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const overlay = document.getElementById('overlay');
+            if (window.innerWidth <= 991) {
+                sidebar.classList.toggle('mobile-show');
+                overlay.classList.toggle('active');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+            }
+        }
+
+        // Close sidebar on mobile when window is resized to large
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 991) {
+                document.getElementById('sidebar').classList.remove('mobile-show');
+                document.getElementById('overlay').classList.remove('active');
+            }
+        });
+
+        function toggleTheme() {
+            const body = document.getElementById('body');
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('dark-mode');
+            icon.className = body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
+            triggerPopup(body.classList.contains('dark-mode') ? 'Dark Theme Enabled' : 'Lite Theme Enabled');
+        }
+
+        function triggerPopup(msg) {
+            const alert = document.getElementById('customAlert');
+            document.getElementById('alertMsg').innerText = msg;
+            alert.classList.remove('hidden', 'animate__fadeOutRight');
+            alert.classList.add('animate__slideInRight');
+            setTimeout(() => {
+                alert.classList.replace('animate__slideInRight', 'animate__fadeOutRight');
+                setTimeout(() => alert.classList.add('hidden'), 500);
+            }, 3000);
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else document.exitFullscreen();
+        }
+
+        document.getElementById('announceForm').onsubmit = function(e) {
+            e.preventDefault();
+            triggerPopup('Announcement Broadcasted!');
+            bootstrap.Modal.getInstance(document.getElementById('announceModal')).hide();
+            this.reset();
+        };
+
+        window.addEventListener('load', function() {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['2020', '2021', '2022', '2023', '2024', '2025'],
+                    datasets: [{
+                        label: 'Growth',
+                        data: [2800, 3100, 3400, 3900, 4100, 4285],
+                        borderColor: '#166534',
+                        backgroundColor: 'rgba(22, 101, 52, 0.05)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { 
+                        y: { ticks: { font: { size: 10 } } },
+                        x: { ticks: { font: { size: 10 } } }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

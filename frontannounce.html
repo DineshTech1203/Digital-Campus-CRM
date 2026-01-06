@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Announcements Mgmt | Front Office | Digital Campus CRM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --lite-green: #f0fdf4;
+            --deep-green: #166534;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 80px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--lite-green);
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* Theme Logic */
+        body.dark-mode { background-color: #0f172a; color: #f8fafc; }
+        .dark-mode .sidebar, .dark-mode .topbar, .dark-mode .card, .dark-mode .modal-content, .dark-mode .list-group-item {
+            background-color: #1e293b !important; color: white !important; border-color: #334155 !important;
+        }
+        .dark-mode .menu-item { color: #94a3b8; }
+        .dark-mode .menu-item:hover, .dark-mode .menu-item.active { background-color: #334155; color: #4ade80; }
+        .dark-mode .bg-gray-50, .dark-mode .bg-gray-100 { background-color: #111827 !important; color: white !important; }
+
+        /* Sidebar Alignment & Mobile Support */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            background-color: white;
+            z-index: 1100;
+            transition: var(--transition);
+            box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+        }
+
+        @media (max-width: 991px) {
+            .sidebar { left: calc(-1 * var(--sidebar-width)); }
+            .sidebar.mobile-show { left: 0; }
+            .main-content { margin-left: 0 !important; }
+            .sidebar-overlay {
+                display: none; position: fixed; inset: 0;
+                background: rgba(0,0,0,0.5); z-index: 1050;
+            }
+            .sidebar-overlay.active { display: block; }
+        }
+
+        .sidebar.collapsed { width: var(--sidebar-collapsed-width); }
+        .sidebar.collapsed .menu-text, .sidebar.collapsed .logo-text { display: none; }
+
+        .menu-item {
+            display: flex; align-items: center; padding: 12px 20px;
+            color: #64748b; text-decoration: none; transition: var(--transition);
+            border-radius: 8px; margin: 4px 12px; font-size: 1rem; font-weight: 700;
+        }
+        .menu-item.active { background-color: #dcfce7; color: var(--deep-green); }
+
+        .main-content { margin-left: var(--sidebar-width); transition: var(--transition); min-height: 100vh; }
+        .main-content.expanded { margin-left: var(--sidebar-collapsed-width); }
+
+        .topbar {
+            height: 70px; background: white; display: flex; align-items: center;
+            justify-content: space-between; padding: 0 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            position: sticky; top: 0; z-index: 999;
+        }
+        @media (min-width: 768px) { .topbar { padding: 0 30px; } }
+
+        /* Announcement Specific UI */
+        .announce-card { border: none; border-radius: 24px; transition: var(--transition); height: 100%; }
+        .preview-monitor { 
+            background: #1e293b; border-radius: 20px; aspect-ratio: 16/9; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: white; border: 8px solid #334155; position: relative; overflow: hidden;
+        }
+        .ticker-wrap { position: absolute; bottom: 0; width: 100%; background: #ef4444; color: white; font-size: 10px; padding: 4px; overflow: hidden; }
+
+        /* --- MOBILE RESPONSIVE TABLE FIX --- */
+        @media (max-width: 767px) {
+            .responsive-table-container thead { display: none; }
+            .responsive-table-container td {
+                display: block;
+                text-align: right;
+                padding-left: 50%;
+                position: relative;
+                border-bottom: 1px solid #f1f5f9;
+                min-height: 45px;
+                padding-top: 12px;
+            }
+            .responsive-table-container td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 15px;
+                width: 45%;
+                text-align: left;
+                font-weight: 700;
+                color: #64748b;
+                font-size: 0.7rem;
+                text-transform: uppercase;
+            }
+            .notice-row {
+                display: block;
+                margin-bottom: 20px;
+                border: 1px solid #e2e8f0;
+                border-radius: 20px;
+                background: white;
+                overflow: hidden;
+            }
+            .dark-mode .notice-row { background: #1e293b; border-color: #334155; }
+            .flex-mobile-end { justify-content: flex-end; display: flex; }
+        }
+
+        .notif-bell { animation: ring 4s infinite; transform-origin: 50% 4px; }
+        @keyframes ring { 0%, 100% {transform: rotate(0)} 5%, 15%, 25% {transform: rotate(30deg)} 10%, 20%, 30% {transform: rotate(-28deg)} }
+    </style>
+</head>
+<body id="body">
+
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="p-4 flex items-center mb-4">
+            <div class="bg-green-700 text-white p-2 rounded-lg flex items-center justify-center" style="min-width: 40px;">
+                <i class="fas fa-bullhorn text-xl"></i>
+            </div>
+            <span class="logo-text font-bold text-xl ml-3 text-green-900 uppercase tracking-tight">Front Office</span>
+        </div>
+        <nav>
+            <a href="frontofficedash.html" class="menu-item"><i class="fas fa-th-large w-6 text-xl"></i><span class="menu-text ml-3">Dashboard</span></a>
+            <a href="frontvisitor.html" class="menu-item"><i class="fas fa-id-badge w-6 text-xl"></i><span class="menu-text ml-3">Visitor Mgmt</span></a>
+            <a href="frontmanage.html" class="menu-item"><i class="fas fa-question-circle w-6 text-xl"></i><span class="menu-text ml-3">Inquiry Mgmt</span></a>
+            <a href="fronthelpdesk.html" class="menu-item"><i class="fas fa-headset w-6 text-xl"></i><span class="menu-text ml-3">Helpdesk</span></a>
+            <a href="frontmail.html" class="menu-item"><i class="fas fa-box-open w-6 text-xl"></i><span class="menu-text ml-3">Mail/Package</span></a>
+            <a href="frontannounce.html" class="menu-item active"><i class="fas fa-bullhorn w-6 text-xl"></i><span class="menu-text ml-3">Announcements</span></a>
+        </nav>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        
+        <header class="topbar">
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleSidebar()" class="text-gray-500 hover:text-green-600 text-xl p-2"><i class="fas fa-bars"></i></button>
+                <div class="hidden md:flex items-center bg-gray-100 rounded-full px-4 py-2">
+                    <i class="fas fa-search text-gray-400"></i>
+                    <input type="text" placeholder="Search notices..." class="bg-transparent border-none outline-none ml-2 text-sm w-48 lg:w-64">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleFullScreen()" class="hidden sm:block text-gray-500 hover:text-green-600 p-2"><i class="fas fa-expand"></i></button>
+                <div class="dropdown">
+                    <button class="relative text-gray-500 hover:text-green-600 p-2" data-bs-toggle="dropdown"><i class="fas fa-bell notif-bell"></i><span class="badge rounded-pill bg-danger absolute top-1 right-1 text-[8px]">1</span></button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-3 animate__animated animate__fadeIn" style="width: 250px; border-radius: 1rem;">
+                        <li class="p-2 border-b font-bold text-green-800 text-xs">Display Alert</li>
+                        <li class="text-[10px] py-2">Billboard #04 (Main Gate) is offline.</li>
+                    </ul>
+                </div>
+                <button onclick="toggleTheme()" class="p-2 text-gray-500 hover:text-green-600"><i class="fas fa-moon" id="themeIcon"></i></button>
+
+                <div class="dropdown">
+                    <button class="flex items-center gap-2 border-l ps-4" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name=PR+Admin&background=16a34a&color=fff" class="w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-green-500">
+                        <div class="text-left hidden sm:block">
+                            <p class="text-sm font-bold m-0 leading-none">Admin</p>
+                            <small class="text-gray-400 text-[10px]">Comm Center</small>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2 animate__animated animate__fadeIn">
+                        <li><a class="dropdown-item rounded text-sm" href="frontprofile.html">Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded text-danger font-bold text-sm" href="logout.html">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-6">
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-8 gap-4">
+                <div class="animate__animated animate__fadeInLeft">
+                    <h2 class="text-2xl font-bold text-gray-800">Digital Billboard Control</h2>
+                    <p class="text-gray-500 text-sm">Design and broadcast institutional notices across campus displays.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 animate__animated animate__fadeInRight w-full md:w-auto">
+                    <button onclick="pushEmergency()" class="btn btn-danger rounded-pill px-5 shadow-lg font-bold text-sm flex-grow sm:flex-grow-0 animate__animated animate__pulse animate__infinite">
+                        <i class="fas fa-broadcast-tower mr-1"></i> EMERGENCY PUSH
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-8">
+                <div class="col-12 col-lg-7">
+                    <div class="card announce-card p-4 md:p-5 bg-white shadow-sm animate__animated animate__fadeInLeft">
+                        <h5 class="font-bold text-blue-900 mb-6 border-b pb-2 text-sm md:text-base"><i class="fas fa-pen-nib mr-1"></i> New Notice</h5>
+                        <form id="announceForm" class="space-y-4">
+                            <input type="text" id="announceTitle" placeholder="Announcement Title" class="form-control rounded-pill p-3 text-xs bg-gray-50 border-0" required>
+                            <textarea id="announceText" placeholder="Notice Content..." class="form-control rounded-3xl p-4 text-xs bg-gray-50 border-0" rows="4" required></textarea>
+                            <div class="row g-2">
+                                <div class="col-12 col-md-6">
+                                    <select class="form-select rounded-pill p-3 text-xs bg-gray-100 border-0 font-bold">
+                                        <option>Main Entrance Hub</option>
+                                        <option>Hostel Common Area</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <input type="date" class="form-control rounded-pill p-3 text-xs bg-gray-100 border-0">
+                                </div>
+                            </div>
+                            <div class="flex gap-2 pt-2">
+                                <button type="submit" class="btn btn-success flex-grow rounded-pill p-3 font-bold shadow-lg text-xs uppercase tracking-wider">Schedule Post</button>
+                                <button type="button" onclick="updatePreview()" class="btn btn-light rounded-pill px-4 border" title="Refresh Preview"><i class="fas fa-desktop"></i></button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-5">
+                    <div class="card announce-card p-4 md:p-5 bg-white shadow-sm animate__animated animate__fadeInRight text-center">
+                        <h6 class="font-black text-gray-400 uppercase tracking-widest text-[9px] mb-4">Display Preview</h6>
+                        <div class="preview-monitor">
+                            <h3 id="prevTitle" class="font-black text-sm md:text-xl px-4">Notice Title</h3>
+                            <p id="prevBody" class="text-[8px] md:text-[10px] opacity-70 px-8 mt-2">Content will appear here...</p>
+                            <div class="ticker-wrap"><marquee behavior="scroll" direction="left" class="font-bold">CAMPUS NEWS: MID-TERM REGISTRATION STARTS JAN 05...</marquee></div>
+                        </div>
+                        <small class="text-[9px] text-gray-400 mt-4 block uppercase font-black">Resolution: 1920x1080 (FHD)</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card announce-card p-2 md:p-4 bg-white shadow-sm animate__animated animate__fadeInUp">
+                <h5 class="font-bold text-blue-900 p-3 mb-2"><i class="fas fa-list-ul mr-1"></i> Active Roster</h5>
+                <div class="responsive-table-container">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-gray-50 text-[10px] uppercase text-gray-400 font-black">
+                            <tr>
+                                <th class="ps-4">Notice Title</th>
+                                <th>Location</th>
+                                <th>Start Date</th>
+                                <th>Status</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <tr class="notice-row">
+                                <td data-label="Title" class="ps-4 font-bold text-gray-800">New Year Holiday Notice</td>
+                                <td data-label="Location"><span class="badge bg-blue-100 text-blue-600 rounded-pill px-3 text-[9px]">ALL ZONES</span></td>
+                                <td data-label="Start Date"><span class="text-[11px] font-bold text-gray-600">31 Dec 2025</span></td>
+                                <td data-label="Status">
+                                    <div class="flex-mobile-end flex"><span class="badge bg-green-100 text-green-700 rounded-pill px-3 text-[9px]">LIVE</span></div>
+                                </td>
+                                <td data-label="Action" class="text-center">
+                                    <div class="flex gap-2 justify-end md:justify-center flex-mobile-end">
+                                        <button onclick="triggerPopup('Loading Archive...')" class="text-blue-500"><i class="fas fa-edit"></i></button>
+                                        <button onclick="deactivateNotice(this)" class="text-red-400"><i class="fas fa-power-off"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal fade" id="emergencyModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered px-3">
+            <div class="modal-content rounded-3xl border-0 shadow-2xl bg-red-600 text-white">
+                <div class="modal-body p-5 text-center">
+                    <i class="fas fa-radiation-alt text-5xl mb-4 animate__animated animate__flash animate__infinite"></i>
+                    <h4 class="font-black mb-2">EMERGENCY OVERRIDE</h4>
+                    <p class="text-xs opacity-80 mb-4">Immediate broadcast to all campus signage.</p>
+                    <textarea id="emergencyMsg" class="form-control rounded-2xl border-0 p-3 text-xs mb-4" placeholder="Enter Alert message..."></textarea>
+                    <button onclick="finalizeEmergency()" class="btn btn-light w-full rounded-pill font-black py-3 text-red-600 shadow">PUSH BROADCAST</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="customAlert" class="alert alert-success shadow-2xl animate__animated fixed top-5 right-5 z-[2000] hidden" style="border-radius: 1rem;">
+        <div class="flex items-center gap-3"><i class="fas fa-check-circle text-xl"></i><span id="alertMsg" class="font-bold"></span></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            if (window.innerWidth <= 991) {
+                sidebar.classList.toggle('mobile-show');
+                overlay.classList.toggle('active');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                document.getElementById('mainContent').classList.toggle('expanded');
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 991) {
+                document.getElementById('sidebar').classList.remove('mobile-show');
+                document.getElementById('overlay').classList.remove('active');
+            }
+        });
+
+        function toggleTheme() {
+            const body = document.getElementById('body');
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('dark-mode');
+            icon.className = body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
+            triggerPopup(body.classList.contains('dark-mode') ? 'Dark Mode' : 'Light Mode');
+        }
+
+        function triggerPopup(msg) {
+            const alert = document.getElementById('customAlert');
+            document.getElementById('alertMsg').innerText = msg;
+            alert.classList.remove('hidden', 'animate__fadeOutRight');
+            alert.classList.add('animate__slideInRight');
+            setTimeout(() => {
+                alert.classList.replace('animate__slideInRight', 'animate__fadeOutRight');
+                setTimeout(() => alert.classList.add('hidden'), 500);
+            }, 3000);
+        }
+
+        function pushEmergency() { new bootstrap.Modal(document.getElementById('emergencyModal')).show(); }
+        function finalizeEmergency() {
+            triggerPopup('Emergency Alert Pushed to All Screens!');
+            bootstrap.Modal.getInstance(document.getElementById('emergencyModal')).hide();
+        }
+
+        function updatePreview() {
+            document.getElementById('prevTitle').innerText = document.getElementById('announceTitle').value || 'Notice Title';
+            document.getElementById('prevBody').innerText = document.getElementById('announceText').value || 'Content will appear here...';
+            triggerPopup('Display Preview Updated');
+        }
+
+        function deactivateNotice(btn) {
+            if(confirm("Stop this broadcast immediately?")) {
+                btn.closest('tr').style.opacity = '0.3';
+                triggerPopup('Announcement Halted.');
+            }
+        }
+
+        function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+
+        document.getElementById('announceForm').onsubmit = function(e) {
+            e.preventDefault();
+            triggerPopup('Announcement Scheduled');
+            this.reset();
+            updatePreview();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Profile | Digital Campus CRM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --lite-green: #f0fdf4;
+            --deep-green: #166534;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 80px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--lite-green);
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* Dark Mode Theme Logic */
+        body.dark-mode { background-color: #0f172a; color: #f8fafc; }
+        .dark-mode .sidebar, .dark-mode .topbar, .dark-mode .card, .dark-mode .modal-content, .dark-mode .list-group-item {
+            background-color: #1e293b !important; color: white !important; border-color: #334155 !important;
+        }
+        .dark-mode .menu-item { color: #94a3b8; }
+        .dark-mode .menu-item:hover, .dark-mode .menu-item.active { background-color: #334155; color: #4ade80; }
+        .dark-mode .form-control { background-color: #0f172a !important; color: white !important; border-color: #334155 !important; }
+
+        /* Sidebar Alignment */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            background-color: white;
+            z-index: 1000;
+            transition: var(--transition);
+            box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { left: -100%; }
+            .sidebar.mobile-show { left: 0; width: var(--sidebar-width); }
+            .main-content { margin-left: 0 !important; }
+        }
+
+        .sidebar.collapsed { width: var(--sidebar-collapsed-width); }
+        .sidebar.collapsed .menu-text, .sidebar.collapsed .logo-text { display: none; }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #64748b;
+            text-decoration: none;
+            transition: var(--transition);
+            border-radius: 8px;
+            margin: 4px 12px;
+            font-size: 1rem; 
+            font-weight: 700; 
+        }
+        .menu-item.active { background-color: #dcfce7; color: var(--deep-green); }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            transition: var(--transition);
+            min-height: 100vh;
+        }
+        .main-content.expanded { margin-left: var(--sidebar-collapsed-width); }
+
+        .topbar {
+            height: 70px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        /* Profile Specific Styles */
+        .profile-header {
+            background: linear-gradient(135deg, var(--deep-green) 0%, #15803d 100%);
+            height: 180px;
+            border-radius: 1.5rem 1.5rem 0 0;
+        }
+        .profile-avatar-wrapper {
+            margin-top: -60px;
+            padding: 0 2rem;
+        }
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border: 5px solid white;
+            border-radius: 2rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .info-card {
+            border: 0;
+            border-radius: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: var(--transition);
+        }
+        .info-card:hover { transform: translateY(-5px); }
+        
+        .badge-academic {
+            background-color: #dcfce7;
+            color: var(--deep-green);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .notif-bell { animation: ring 4s infinite; transform-origin: 50% 4px; }
+        @keyframes ring { 0%, 100% {transform: rotate(0)} 1%, 3%, 5% {transform: rotate(30deg)} 2%, 4%, 6% {transform: rotate(-28deg)} }
+    </style>
+</head>
+<body id="body">
+
+    <div class="sidebar" id="sidebar">
+        <div class="p-4 flex items-center mb-4">
+            <div class="bg-green-600 text-white p-2 rounded-lg"><i class="fas fa-university text-xl"></i></div>
+            <span class="logo-text font-black text-xl ml-3 text-green-900 tracking-tight uppercase">DREZOC</span>
+        </div>
+        <nav>
+            <a href="princedash.html" class="menu-item"><i class="fas fa-th-large w-6 text-xl"></i><span class="menu-text ml-3">Dashboard</span></a>
+            <a href="princestaffmanage.html" class="menu-item"><i class="fas fa-users-cog w-6 text-xl"></i><span class="menu-text ml-3">Staff Management</span></a>
+            <a href="princestudentanal.html" class="menu-item"><i class="fas fa-chart-line w-6 text-xl"></i><span class="menu-text ml-3">Student Analytical</span></a>
+            <a href="princehod.html" class="menu-item"><i class="fas fa-sitemap w-6 text-xl"></i><span class="menu-text ml-3">HOD/Department</span></a>
+            <a href="princereport.html" class="menu-item"><i class="fas fa-file-invoice w-6 text-xl"></i><span class="menu-text ml-3">Reports & Audits</span></a>
+            <a href="princeannounce.html" class="menu-item"><i class="fas fa-bullhorn w-6 text-xl"></i><span class="menu-text ml-3">Announcements</span></a>
+            <a href="princesetting.html" class="menu-item"><i class="fas fa-cog w-6 text-xl"></i><span class="menu-text ml-3">Settings</span></a>
+            <a href="princecomms.html" class="menu-item"><i class="fas fa-comments w-6 text-xl"></i><span class="menu-text ml-3">Messaging/Comms</span></a>
+        </nav>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        
+        <header class="topbar">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleSidebar()" class="text-gray-500 hover:text-green-600 text-xl"><i class="fas fa-bars"></i></button>
+                <div class="hidden lg:flex items-center bg-gray-100 rounded-full px-4 py-2">
+                    <i class="fas fa-search text-gray-400"></i>
+                    <input type="text" placeholder="Search profiles..." class="bg-transparent border-none outline-none ml-2 text-sm">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button onclick="toggleFullScreen()" class="text-gray-500 hover:text-green-600"><i class="fas fa-expand"></i></button>
+                
+                <div class="dropdown">
+                    <button class="relative text-gray-500 hover:text-green-600" data-bs-toggle="dropdown">
+                        <i class="fas fa-bell notif-bell"></i>
+                        <span class="badge rounded-pill bg-danger absolute -top-1 -right-1 text-[8px]">4</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" style="width: 280px;">
+                        <li class="p-3 border-b font-bold text-green-800">Executive Alerts</li>
+                        <li><a class="dropdown-item py-2 text-sm" href="#">Security Credentials Updated</a></li>
+                    </ul>
+                </div>
+
+                <button onclick="toggleTheme()" class="text-gray-500 hover:text-green-600">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </button>
+
+                <div class="dropdown">
+                    <button class="flex items-center gap-2 border-l pl-4" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name=Edward+Jenner&background=16a34a&color=fff" class="w-10 h-10 rounded-full border-2 border-green-500">
+                        <div class="text-left hidden md:block">
+                            <p class="text-sm font-bold m-0 leading-none">Dr. Edward</p>
+                            <small class="text-gray-400">Principal</small>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+                        <li><a class="dropdown-item rounded active" href="princeprofile.html">Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded text-danger font-bold" href="logout.html">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-6">
+            <div class="row g-4">
+                <div class="col-xl-4">
+                    <div class="card info-card bg-white animate__animated animate__fadeInLeft">
+                        <div class="profile-header"></div>
+                        <div class="profile-avatar-wrapper flex flex-col items-center sm:items-start sm:flex-row gap-4">
+                            <img src="https://ui-avatars.com/api/?name=Edward+Jenner&background=16a34a&color=fff&size=200" class="profile-avatar bg-white">
+                            <div class="mt-2 text-center sm:text-left">
+                                <h3 class="text-xl font-black text-gray-800">Dr. Edward Jenner</h3>
+                                <p class="text-sm font-bold text-green-600">Principal & CEO</p>
+                            </div>
+                        </div>
+                        <div class="p-6 space-y-4">
+                            <div class="flex items-center gap-3 text-sm">
+                                <div class="bg-gray-100 p-2 rounded-lg text-gray-500 w-10 text-center"><i class="fas fa-envelope"></i></div>
+                                <div><p class="text-xs text-gray-400 m-0">Official Email</p><p class="font-bold m-0">principal@campus.edu</p></div>
+                            </div>
+                            <div class="flex items-center gap-3 text-sm">
+                                <div class="bg-gray-100 p-2 rounded-lg text-gray-500 w-10 text-center"><i class="fas fa-phone"></i></div>
+                                <div><p class="text-xs text-gray-400 m-0">Direct Line</p><p class="font-bold m-0">+1 (555) 012-3456</p></div>
+                            </div>
+                            <div class="flex items-center gap-3 text-sm">
+                                <div class="bg-gray-100 p-2 rounded-lg text-gray-500 w-10 text-center"><i class="fas fa-calendar-alt"></i></div>
+                                <div><p class="text-xs text-gray-400 m-0">Joined Date</p><p class="font-bold m-0">12th June 2018</p></div>
+                            </div>
+                            <hr>
+                            <div class="flex gap-2">
+                                <button class="btn btn-success flex-fill rounded-pill font-bold" onclick="triggerPopup('Profile Changes Saved!')">Update Photo</button>
+                                <button class="btn btn-outline-success flex-fill rounded-pill font-bold" data-bs-toggle="modal" data-bs-target="#editProfileModal">Edit Profile</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card info-card bg-white mt-4 p-4 animate__animated animate__fadeInUp">
+                        <h6 class="font-bold text-gray-800 mb-3 uppercase tracking-wider text-xs">Security Status</h6>
+                        <div class="flex justify-between items-center bg-green-50 p-3 rounded-2xl mb-2">
+                            <span class="text-sm font-bold text-green-800">2FA Status</span>
+                            <span class="badge bg-green-500">Enabled</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-gray-50 p-3 rounded-2xl">
+                            <span class="text-sm font-bold text-gray-500">Last Login</span>
+                            <span class="text-xs font-medium">Chennai, IN (2h ago)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-8">
+                    <div class="card info-card bg-white p-4 h-full animate__animated animate__fadeInRight">
+                        <ul class="nav nav-pills mb-4 gap-2" id="pills-tab" role="tablist">
+                            <li class="nav-item">
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-4 active" data-bs-toggle="pill" data-bs-target="#academic" type="button">Professional Background</button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#bio" type="button">Executive Bio</button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content" id="pills-tabContent">
+                            <div class="tab-pane fade show active" id="academic">
+                                <h6 class="font-black text-gray-400 uppercase text-xs mb-4">Qualifications & Awards</h6>
+                                <div class="space-y-4">
+                                    <div class="flex gap-4">
+                                        <div class="text-green-600 bg-green-50 p-3 rounded-2xl h-fit"><i class="fas fa-graduation-cap"></i></div>
+                                        <div>
+                                            <p class="font-black text-gray-800 m-0">Ph.D. in Educational Leadership</p>
+                                            <p class="text-sm text-gray-500">Harvard University • 2012</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-4">
+                                        <div class="text-blue-600 bg-blue-50 p-3 rounded-2xl h-fit"><i class="fas fa-award"></i></div>
+                                        <div>
+                                            <p class="font-black text-gray-800 m-0">National Best Administrator Award</p>
+                                            <p class="text-sm text-gray-500">Ministry of Education • 2021</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h6 class="font-black text-gray-400 uppercase text-xs mt-10 mb-4">Current Responsibilities</h6>
+                                <div class="row g-2">
+                                    <div class="col-6 col-md-4"><div class="p-3 border rounded-2xl text-center text-xs font-bold">Academic Oversight</div></div>
+                                    <div class="col-6 col-md-4"><div class="p-3 border rounded-2xl text-center text-xs font-bold">Financial Auditing</div></div>
+                                    <div class="col-6 col-md-4"><div class="p-3 border rounded-2xl text-center text-xs font-bold">Strategic Planning</div></div>
+                                    <div class="col-6 col-md-4"><div class="p-3 border rounded-2xl text-center text-xs font-bold">Hiring & Policy</div></div>
+                                </div>
+                            </div>
+
+                            <div class="tab-pane fade" id="bio">
+                                <p class="text-gray-600 leading-relaxed">
+                                    Dr. Edward Jenner is a visionary leader with over 20 years of experience in higher education management. Under his leadership, the institution has seen a 40% growth in student enrollment and secured a Grade 'A' NAAC accreditation. He specializes in digital transformation and institutional scaling.
+                                </p>
+                                <div class="mt-4">
+                                    <h6 class="font-black text-gray-400 uppercase text-xs mb-3">Professional Links</h6>
+                                    <div class="flex gap-3">
+                                        <a href="#" class="text-blue-600 text-xl hover:scale-110 transition-transform"><i class="fab fa-linkedin"></i></a>
+                                        <a href="#" class="text-gray-800 text-xl hover:scale-110 transition-transform"><i class="fab fa-researchgate"></i></a>
+                                        <a href="#" class="text-blue-400 text-xl hover:scale-110 transition-transform"><i class="fab fa-twitter"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal fade" id="editProfileModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-3xl border-0 shadow-2xl">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title font-bold text-green-800">Edit Professional Info</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="profileForm" class="space-y-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="text-xs font-bold text-gray-400 ml-2">Full Name</label>
+                                <input type="text" value="Dr. Edward Jenner" class="form-control rounded-pill p-3 text-sm bg-gray-50 border-0" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-xs font-bold text-gray-400 ml-2">Designation</label>
+                                <input type="text" value="Principal" class="form-control rounded-pill p-3 text-sm bg-gray-50 border-0" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-gray-400 ml-2">Official Email</label>
+                            <input type="email" value="principal@campus.edu" class="form-control rounded-pill p-3 text-sm bg-gray-50 border-0" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-full rounded-pill p-3 font-bold mt-4 shadow-lg">Save Profile Changes</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="customAlert" class="alert alert-success shadow-2xl animate__animated fixed top-5 right-5 z-[2000] hidden">
+        <div class="flex items-center gap-3"><i class="fas fa-check-circle text-xl"></i><span id="alertMsg" class="font-bold">Update Successful!</span></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            if (window.innerWidth <= 768) {
+                sidebar.classList.toggle('mobile-show');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+            }
+        }
+
+        function toggleTheme() {
+            const body = document.getElementById('body');
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('dark-mode');
+            icon.className = body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
+            triggerPopup(body.classList.contains('dark-mode') ? 'Dark Theme Enabled' : 'Lite Theme Enabled');
+        }
+
+        function triggerPopup(msg) {
+            const alert = document.getElementById('customAlert');
+            document.getElementById('alertMsg').innerText = msg;
+            alert.classList.remove('hidden', 'animate__fadeOutRight');
+            alert.classList.add('animate__slideInRight');
+            setTimeout(() => {
+                alert.classList.replace('animate__slideInRight', 'animate__fadeOutRight');
+                setTimeout(() => alert.classList.add('hidden'), 500);
+            }, 3000);
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else document.exitFullscreen();
+        }
+
+        document.getElementById('profileForm').onsubmit = function(e) {
+            e.preventDefault();
+            triggerPopup('Profile Updated Successfully!');
+            bootstrap.Modal.getInstance(document.getElementById('editProfileModal')).hide();
+        };
+
+        // Auto-close sidebar on mobile after clicking menu item
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    document.getElementById('sidebar').classList.remove('mobile-show');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

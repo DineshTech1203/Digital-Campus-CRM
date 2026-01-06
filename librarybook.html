@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Catalog Mgmt | Library Hub | Digital Campus CRM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --lite-green: #f0fdf4;
+            --deep-green: #166534;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 80px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--lite-green);
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* Dark Mode Theme Logic */
+        body.dark-mode { background-color: #0f172a; color: #f8fafc; }
+        .dark-mode .sidebar, .dark-mode .topbar, .dark-mode .card, .dark-mode .modal-content, .dark-mode .list-group-item {
+            background-color: #1e293b !important; color: white !important; border-color: #334155 !important;
+        }
+        .dark-mode .menu-item { color: #94a3b8; }
+        .dark-mode .menu-item:hover, .dark-mode .menu-item.active { background-color: #334155; color: #4ade80; }
+        .dark-mode .bg-gray-50 { background-color: #111827 !important; border-color: #334155 !important; }
+
+        /* Sidebar Alignment & Mobile Support */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            background-color: white;
+            z-index: 1100;
+            transition: var(--transition);
+            box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+        }
+
+        @media (max-width: 991px) {
+            .sidebar { left: calc(-1 * var(--sidebar-width)); }
+            .sidebar.mobile-show { left: 0; }
+            .main-content { margin-left: 0 !important; }
+            .sidebar-overlay {
+                display: none; position: fixed; inset: 0;
+                background: rgba(0,0,0,0.5); z-index: 1050;
+            }
+            .sidebar-overlay.active { display: block; }
+        }
+
+        .sidebar.collapsed { width: var(--sidebar-collapsed-width); }
+        .sidebar.collapsed .menu-text, .sidebar.collapsed .logo-text { display: none; }
+
+        .menu-item {
+            display: flex; align-items: center; padding: 12px 20px;
+            color: #64748b; text-decoration: none; transition: var(--transition);
+            border-radius: 8px; margin: 4px 12px; font-size: 1rem; font-weight: 700;
+        }
+        .menu-item.active { background-color: #dcfce7; color: var(--deep-green); }
+
+        .main-content { margin-left: var(--sidebar-width); transition: var(--transition); min-height: 100vh; }
+        .main-content.expanded { margin-left: var(--sidebar-collapsed-width); }
+
+        .topbar {
+            height: 70px; background: white; display: flex; align-items: center;
+            justify-content: space-between; padding: 0 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            position: sticky; top: 0; z-index: 999;
+        }
+        @media (min-width: 768px) { .topbar { padding: 0 30px; } }
+
+        /* Catalog Specific UI */
+        .catalog-card { border: none; border-radius: 24px; transition: var(--transition); height: 100%; }
+        .catalog-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        
+        .book-cover-placeholder { width: 45px; height: 60px; background: #e2e8f0; border-radius: 6px; border-left: 4px solid #16a34a; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #94a3b8; flex-shrink: 0; }
+
+        /* --- MOBILE RESPONSIVE TABLE FIX --- */
+        @media (max-width: 767px) {
+            .responsive-table-container thead { display: none; }
+            .responsive-table-container td {
+                display: block;
+                text-align: right;
+                padding-left: 50%;
+                position: relative;
+                border-bottom: 1px solid #f1f5f9;
+                min-height: 45px;
+                padding-top: 12px;
+            }
+            .responsive-table-container td::before {
+                content: attr(data-label);
+                position: absolute;
+                left: 15px;
+                width: 45%;
+                text-align: left;
+                font-weight: 700;
+                color: #64748b;
+                font-size: 0.7rem;
+                text-transform: uppercase;
+            }
+            .book-row {
+                display: block;
+                margin-bottom: 20px;
+                border: 1px solid #e2e8f0;
+                border-radius: 20px;
+                background: white;
+                overflow: hidden;
+            }
+            .dark-mode .book-row { background: #1e293b; border-color: #334155; }
+            .flex-mobile-end { justify-content: flex-end; display: flex; }
+        }
+
+        .notif-bell { animation: ring 4s infinite; transform-origin: 50% 4px; }
+        @keyframes ring { 0%, 100% {transform: rotate(0)} 5%, 15% {transform: rotate(30deg)} 10%, 20% {transform: rotate(-28deg)} }
+    </style>
+</head>
+<body id="body">
+
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="p-4 flex items-center mb-4">
+            <div class="bg-green-700 text-white p-2 rounded-lg flex items-center justify-center" style="min-width: 40px;">
+                <i class="fas fa-university text-xl"></i>
+            </div>
+            <span class="logo-text font-bold text-xl ml-3 text-blue-900 uppercase tracking-tight">Library Hub</span>
+        </div>
+        <nav>
+            <a href="librarydash.html" class="menu-item"><i class="fas fa-th-large w-6 text-xl"></i><span class="menu-text ml-3">Dashboard</span></a>
+            <a href="librarybook.html" class="menu-item active"><i class="fas fa-book w-6 text-xl"></i><span class="menu-text ml-3">Book Inventory</span></a>
+            <a href="libraryissue.html" class="menu-item"><i class="fas fa-exchange-alt w-6 text-xl"></i><span class="menu-text ml-3">Issue/Return</span></a>
+            <a href="librarystatus.html" class="menu-item"><i class="fas fa-user-check w-6 text-xl"></i><span class="menu-text ml-3">Patron Status</span></a>
+            <a href="libraryrequest.html" class="menu-item"><i class="fas fa-cart-plus w-6 text-xl"></i><span class="menu-text ml-3">Acquisition</span></a>
+            <a href="libraryresource.html" class="menu-item"><i class="fas fa-laptop w-6 text-xl"></i><span class="menu-text ml-3">E-Resources</span></a>
+            <a href="libraryreport.html" class="menu-item"><i class="fas fa-file-invoice w-6 text-xl"></i><span class="menu-text ml-3">Reports</span></a>
+        </nav>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        
+        <header class="topbar">
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleSidebar()" class="text-gray-500 hover:text-green-600 text-xl p-2"><i class="fas fa-bars"></i></button>
+                <div class="hidden md:flex items-center bg-gray-100 rounded-full px-4 py-2">
+                    <i class="fas fa-search text-gray-400"></i>
+                    <input type="text" placeholder="Search ISBN or Title..." class="bg-transparent border-none outline-none ml-2 text-sm w-48 lg:w-64">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <button onclick="toggleFullScreen()" class="hidden sm:block text-gray-500 hover:text-green-600 p-2"><i class="fas fa-expand"></i></button>
+                <div class="dropdown">
+                    <button class="relative text-gray-500 hover:text-green-600 p-2" data-bs-toggle="dropdown"><i class="fas fa-bell notif-bell"></i><span class="badge rounded-pill bg-danger absolute top-1 right-1 text-[8px]">1</span></button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-3 animate__animated animate__fadeIn" style="width: 250px; border-radius: 1rem;">
+                        <li class="p-2 border-b font-bold text-green-800 text-xs">Inventory Alert</li>
+                        <li class="text-[10px] py-2">5 books awaiting shelf assignment.</li>
+                    </ul>
+                </div>
+                <button onclick="toggleTheme()" class="p-2 text-gray-500 hover:text-green-600"><i class="fas fa-moon" id="themeIcon"></i></button>
+
+                <div class="dropdown">
+                    <button class="flex items-center gap-2 border-l ps-2 md:ps-4" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name=Catalog+Mgr&background=15803d&color=fff" class="w-8 h-8 md:w-10 md:h-10 rounded-full border-2 border-green-500">
+                        <div class="text-left hidden sm:block">
+                            <p class="text-sm font-bold m-0 leading-none">Catalog Mgr</p>
+                            <small class="text-gray-400 text-[10px]">Admin</small>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2 animate__animated animate__fadeIn">
+                        <li><a class="dropdown-item rounded text-sm" href="libraryprofile.html">Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded text-danger font-bold text-sm" href="logout.html">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-6">
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-8 gap-4">
+                <div class="animate__animated animate__fadeInLeft">
+                    <h2 class="text-2xl font-bold text-gray-800">Book Inventory</h2>
+                    <p class="text-gray-500 text-sm">Manage records and physical shelf status.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 animate__animated animate__fadeInRight w-full md:w-auto">
+                    <button onclick="openImportModal()" class="btn btn-outline-primary rounded-pill px-4 font-bold border-2 text-sm flex-grow sm:flex-grow-0">
+                        <i class="fas fa-file-import mr-1"></i> Import
+                    </button>
+                    <button onclick="openAddBookModal()" class="btn btn-success rounded-pill px-4 shadow-lg font-bold text-sm flex-grow sm:flex-grow-0">
+                        <i class="fas fa-plus-circle mr-1"></i> Add New
+                    </button>
+                </div>
+            </div>
+
+            <div class="card catalog-card p-4 md:p-5 bg-white mb-8 shadow-sm animate__animated animate__fadeInDown">
+                <div class="row g-3">
+                    <div class="col-12 col-md-4">
+                        <input type="text" class="form-control rounded-pill border-0 bg-gray-50 p-3 text-xs font-bold" placeholder="Search Author / ISBN">
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <select class="form-select rounded-pill border-0 bg-gray-50 p-3 text-xs font-bold">
+                            <option>All Subjects</option>
+                            <option>Computer Science</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <button onclick="triggerPopup('Audit Mode Active')" class="btn btn-dark w-full rounded-pill p-3 font-bold text-xs uppercase tracking-wider">
+                            <i class="fas fa-clipboard-check mr-1"></i> Stock Audit
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card catalog-card p-2 md:p-4 bg-white shadow-sm animate__animated animate__fadeInUp">
+                <h5 class="font-bold text-blue-900 p-3 mb-2"><i class="fas fa-list mr-1"></i> Bibliographic Database</h5>
+                <div class="responsive-table-container">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-gray-50 text-[10px] uppercase text-gray-400 font-black">
+                            <tr>
+                                <th class="ps-4">Book Title & ISBN</th>
+                                <th>Author</th>
+                                <th>Call Num</th>
+                                <th>Stock</th>
+                                <th>Shelf</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <tr class="book-row">
+                                <td data-label="Book Title" class="ps-4">
+                                    <div class="flex items-center gap-3 flex-mobile-end">
+                                        <div class="book-cover-placeholder"><span>ISBN</span></div>
+                                        <div class="text-left"><p class="font-bold m-0 text-xs text-gray-800">Clean Code</p><small class="text-[10px] text-gray-400">978-0132350884</small></div>
+                                    </div>
+                                </td>
+                                <td data-label="Author" class="text-gray-700">Robert C. Martin</td>
+                                <td data-label="Call Num"><span class="badge bg-blue-50 text-blue-700 font-mono px-2 text-[9px]">QA76.76</span></td>
+                                <td data-label="Stock">
+                                    <div class="flex-mobile-end"><span class="font-black text-green-600">03</span> / <span class="text-gray-400">05</span></div>
+                                </td>
+                                <td data-label="Shelf" class="text-[11px] font-bold text-gray-600">Floor 1, Row 3A</td>
+                                <td data-label="Action" class="text-center">
+                                    <div class="flex gap-2 justify-end md:justify-center flex-mobile-end">
+                                        <button class="text-blue-500" onclick="triggerPopup('Label Printed')"><i class="fas fa-barcode"></i></button>
+                                        <button class="text-amber-500" onclick="openEditBookModal('Clean Code')"><i class="fas fa-edit"></i></button>
+                                        <button class="text-red-400" onclick="markStatus('Clean Code')"><i class="fas fa-exclamation-triangle"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal fade" id="bookModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered px-3">
+            <div class="modal-content rounded-3xl border-0 shadow-2xl">
+                <div class="modal-header border-0 pb-0"><h5 class="modal-title font-bold text-blue-800">Catalog Entry</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body p-4">
+                    <form id="bookForm" class="space-y-4">
+                        <input type="text" placeholder="Title" class="form-control rounded-pill p-3 text-sm bg-gray-50 border-0" required>
+                        <input type="text" placeholder="ISBN-13" class="form-control rounded-pill p-3 text-sm bg-gray-50 border-0" required>
+                        <button type="submit" class="btn btn-success w-full rounded-pill p-3 font-bold shadow">Save Record</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="customAlert" class="alert alert-success shadow-2xl animate__animated fixed top-5 right-5 z-[2000] hidden" style="border-radius: 1rem;">
+        <div class="flex items-center gap-3"><i class="fas fa-check-circle text-xl"></i><span id="alertMsg" class="font-bold"></span></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            if (window.innerWidth <= 991) {
+                sidebar.classList.toggle('mobile-show');
+                overlay.classList.toggle('active');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                document.getElementById('mainContent').classList.toggle('expanded');
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 991) {
+                document.getElementById('sidebar').classList.remove('mobile-show');
+                document.getElementById('overlay').classList.remove('active');
+            }
+        });
+
+        function toggleTheme() {
+            const body = document.getElementById('body');
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('dark-mode');
+            icon.className = body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
+            triggerPopup(body.classList.contains('dark-mode') ? 'Dark Mode' : 'Light Mode');
+        }
+
+        function triggerPopup(msg) {
+            const alert = document.getElementById('customAlert');
+            document.getElementById('alertMsg').innerText = msg;
+            alert.classList.remove('hidden', 'animate__fadeOutRight');
+            alert.classList.add('animate__slideInRight');
+            setTimeout(() => {
+                alert.classList.replace('animate__slideInRight', 'animate__fadeOutRight');
+                setTimeout(() => alert.classList.add('hidden'), 500);
+            }, 3000);
+        }
+
+        function openAddBookModal() { new bootstrap.Modal(document.getElementById('bookModal')).show(); }
+        function openEditBookModal(title) { triggerPopup(`Loading ${title}`); }
+        function openImportModal() { triggerPopup('Ready for CSV Upload'); }
+        function markStatus(title) { if(confirm(`Report ${title} as missing?`)) triggerPopup('Status Updated'); }
+        function toggleFullScreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+
+        document.getElementById('bookForm').onsubmit = function(e) {
+            e.preventDefault();
+            triggerPopup('Record Saved');
+            bootstrap.Modal.getInstance(document.getElementById('bookModal')).hide();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile | Digital Campus CRM</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --lite-green: #f0fdf4;
+            --deep-green: #166534;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 80px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--lite-green);
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* Dark Mode Support */
+        body.dark-mode { background-color: #0f172a; color: #f8fafc; }
+        .dark-mode .sidebar, .dark-mode .topbar, .dark-mode .card, .dark-mode .modal-content {
+            background-color: #1e293b !important; color: white !important; border-color: #334155 !important;
+        }
+        .dark-mode .menu-item { color: #94a3b8; }
+        .dark-mode .menu-item:hover, .dark-mode .menu-item.active { background-color: #334155; color: #4ade80; }
+        .dark-mode .bg-gray-50 { background-color: #111827 !important; }
+        .dark-mode .form-control { background: #0f172a !important; color: white !important; border-color: #334155 !important; }
+
+        /* Sidebar Alignment & Mobile Support */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            background-color: white;
+            z-index: 1100;
+            transition: var(--transition);
+            box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+        }
+
+        @media (max-width: 991px) {
+            .sidebar { left: calc(-1 * var(--sidebar-width)); }
+            .sidebar.mobile-show { left: 0; }
+            .main-content { margin-left: 0 !important; }
+            .sidebar-overlay {
+                display: none; position: fixed; inset: 0;
+                background: rgba(0,0,0,0.5); z-index: 1050;
+            }
+            .sidebar-overlay.active { display: block; }
+        }
+
+        .sidebar.collapsed { width: var(--sidebar-collapsed-width); }
+        .sidebar.collapsed .menu-text, .sidebar.collapsed .logo-text { display: none; }
+
+        .menu-item {
+            display: flex; align-items: center; padding: 12px 20px;
+            color: #64748b; text-decoration: none; transition: var(--transition);
+            border-radius: 8px; margin: 4px 12px; font-size: 1rem; font-weight: 700;
+        }
+        .menu-item.active { background-color: #dcfce7; color: var(--deep-green); }
+
+        .main-content { margin-left: var(--sidebar-width); transition: var(--transition); min-height: 100vh; }
+        .main-content.expanded { margin-left: var(--sidebar-collapsed-width); }
+
+        .topbar {
+            height: 70px; background: white; display: flex; align-items: center;
+            justify-content: space-between; padding: 0 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            position: sticky; top: 0; z-index: 999;
+        }
+
+        /* Profile Specific Styles */
+        .profile-card { border: none; border-radius: 30px; transition: var(--transition); overflow: hidden; }
+        .profile-header-gradient {
+            height: 150px;
+            background: linear-gradient(135deg, #166534 0%, #22c55e 100%);
+        }
+        .avatar-overlap {
+            margin-top: -75px;
+            padding: 0 30px;
+        }
+        .profile-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 40px;
+            border: 6px solid white;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            object-fit: cover;
+        }
+        .data-label { font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .data-value { font-weight: 700; color: #334155; font-size: 14px; }
+        .dark-mode .data-value { color: #f1f5f9; }
+
+        .info-block {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 15px 20px;
+            border: 1px solid #f1f5f9;
+            transition: 0.3s;
+        }
+        .info-block:hover { transform: translateY(-3px); border-color: #16a34a; background: #f0fdf4; }
+
+        .notif-bell { animation: ring 4s infinite; transform-origin: 50% 4px; }
+        @keyframes ring { 0%, 100% {transform: rotate(0)} 5%, 15%, 25% {transform: rotate(30deg)} 10%, 20%, 30% {transform: rotate(-28deg)} }
+    </style>
+</head>
+<body id="body">
+
+    <div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="p-4 flex items-center mb-4">
+            <div class="bg-green-600 text-white p-2 rounded-lg flex items-center justify-center">
+                <i class="fas fa-user-graduate text-xl"></i>
+            </div>
+            <span class="logo-text font-bold text-xl ml-3 text-green-800 uppercase tracking-tight">Student Hub</span>
+        </div>
+        <nav>
+            <a href="studentdash.html" class="menu-item"><i class="fas fa-th-large w-6 text-xl"></i><span class="menu-text ml-3">Dashboard</span></a>
+            <a href="stdcourse.html" class="menu-item"><i class="fas fa-book w-6 text-xl"></i><span class="menu-text ml-3">My Courses</span></a>
+            <a href="stdattendance.html" class="menu-item"><i class="fas fa-calendar-check w-6 text-xl"></i><span class="menu-text ml-3">Attendance</span></a>
+            <a href="stdmark.html" class="menu-item"><i class="fas fa-poll-h w-6 text-xl"></i><span class="menu-text ml-3">Marks/Grades</span></a>
+            <a href="stdtable.html" class="menu-item"><i class="fas fa-clock w-6 text-xl"></i><span class="menu-text ml-3">Time Table</span></a>
+            <a href="stdfees.html" class="menu-item"><i class="fas fa-wallet w-6 text-xl"></i><span class="menu-text ml-3">Fee Status</span></a>
+            <a href="stdlibrary.html" class="menu-item"><i class="fas fa-university w-6 text-xl"></i><span class="menu-text ml-3">Library</span></a>
+            <a href="stdselfe.html" class="menu-item"><i class="fas fa-user-cog w-6 text-xl"></i><span class="menu-text ml-3">Self-Service</span></a>
+        </nav>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        
+        <header class="topbar">
+            <div class="flex items-center gap-2">
+                <button onclick="toggleSidebar()" class="text-gray-500 hover:text-green-600 text-xl p-2"><i class="fas fa-bars"></i></button>
+                <h6 class="m-0 font-black text-gray-800 hidden md:block">USER PROFILE</h6>
+            </div>
+
+            <div class="flex items-center gap-3 md:gap-4">
+                <button onclick="toggleFullScreen()" class="hidden sm:block text-gray-500 hover:text-green-600 p-2"><i class="fas fa-expand"></i></button>
+                <button onclick="toggleTheme()" class="p-2 text-gray-500 hover:text-green-600"><i class="fas fa-moon" id="themeIcon"></i></button>
+                
+                <div class="dropdown">
+                    <button class="flex items-center gap-2 border-l ps-4" data-bs-toggle="dropdown">
+                        <img src="https://ui-avatars.com/api/?name=Arun+Kumar&background=16a34a&color=fff" class="w-9 h-9 rounded-xl border-2 border-green-500">
+                        <div class="text-left hidden sm:block">
+                            <p class="text-xs font-bold m-0 leading-none">Arun Kumar</p>
+                            <small class="text-gray-400 text-[10px]">MCA - II Year</small>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2 mt-2 animate__animated animate__fadeIn">
+                        <li><a class="dropdown-item rounded font-bold text-xs" href="studentdash.html">Dashboard</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item rounded text-danger font-bold text-xs" href="logout.html">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-6">
+            <div class="row g-4">
+                <div class="col-12 col-xl-4">
+                    <div class="card profile-card bg-white shadow-sm animate__animated animate__fadeInLeft">
+                        <div class="profile-header-gradient"></div>
+                        <div class="avatar-overlap flex flex-col items-center md:items-start md:flex-row gap-4">
+                            <img src="https://ui-avatars.com/api/?name=Arun+Kumar&background=16a34a&color=fff&size=256" class="profile-avatar bg-white">
+                            <div class="md:mt-20 text-center md:text-left">
+                                <h3 class="text-2xl font-black text-gray-800 m-0">Arun Kumar</h3>
+                                <p class="text-green-600 font-bold text-sm">Reg ID: 35524P08010</p>
+                            </div>
+                        </div>
+                        <div class="p-4 md:p-5 pt-4">
+                            <div class="flex flex-wrap gap-2 mb-6">
+                                <span class="badge bg-green-100 text-green-700 rounded-pill px-3 py-1.5 text-[10px] font-black uppercase">Active Student</span>
+                                <span class="badge bg-blue-100 text-blue-700 rounded-pill px-3 py-1.5 text-[10px] font-black uppercase">Day Scholar</span>
+                            </div>
+
+                            <h6 class="font-black text-gray-400 text-[10px] uppercase tracking-widest mb-3">Primary Contact</h6>
+                            <div class="space-y-3">
+                                <div class="info-block flex items-center gap-3">
+                                    <i class="fas fa-envelope text-green-600"></i>
+                                    <div><p class="data-label m-0">Official Email</p><p class="data-value m-0">arun.mca24@campus.edu</p></div>
+                                </div>
+                                <div class="info-block flex items-center gap-3">
+                                    <i class="fas fa-phone-alt text-blue-600"></i>
+                                    <div><p class="data-label m-0">Phone Number</p><p class="data-value m-0">+91 98765 43210</p></div>
+                                </div>
+                            </div>
+
+                            <button onclick="triggerPopup('Profile settings are currently managed by the Registrar Office.')" class="btn btn-success w-full rounded-pill mt-5 p-3 font-bold shadow-lg transition hover:scale-105">
+                                Request Data Update
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-8">
+                    <div class="card profile-card p-4 md:p-5 bg-white shadow-sm animate__animated animate__fadeInRight">
+                        <div class="flex justify-between items-center mb-5">
+                            <h5 class="font-black text-green-800 text-lg uppercase tracking-tight">Academic Profile</h5>
+                            <button onclick="window.print()" class="btn btn-sm btn-light border rounded-pill px-3 font-bold text-[10px] uppercase">Print ID Card</button>
+                        </div>
+
+                        <div class="row g-4 mb-5">
+                            <div class="col-12 col-md-6">
+                                <div class="p-4 bg-gray-50 rounded-3xl border h-100">
+                                    <h6 class="font-black text-gray-800 mb-3"><i class="fas fa-university text-green-600 mr-2"></i> Enrollment Info</h6>
+                                    <div class="space-y-4">
+                                        <div><p class="data-label">Program & Batch</p><p class="data-value">MCA (2024 - 2026)</p></div>
+                                        <div><p class="data-label">Department</p><p class="data-value">Computer Applications</p></div>
+                                        <div><p class="data-label">Admission Date</p><p class="data-value">June 12, 2024</p></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <div class="p-4 bg-gray-50 rounded-3xl border h-100">
+                                    <h6 class="font-black text-gray-800 mb-3"><i class="fas fa-user-shield text-blue-600 mr-2"></i> Guardian Info</h6>
+                                    <div class="space-y-4">
+                                        <div><p class="data-label">Parent Name</p><p class="data-value">Mr. Balasubramanian</p></div>
+                                        <div><p class="data-label">Emergency Contact</p><p class="data-value">+91 99XXX XXX01</p></div>
+                                        <div><p class="data-label">Residential Address</p><p class="data-value text-xs">12/A, Green Valley, Civil Aerodrome Post, Coimbatore - 641014</p></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h5 class="font-black text-green-800 text-lg uppercase tracking-tight mb-4">Academic Performance Snapshot</h5>
+                        <div class="row g-3">
+                            <div class="col-6 col-md-3">
+                                <div class="text-center p-3 border rounded-3xl bg-green-50">
+                                    <h4 class="font-black text-green-700 m-0">8.92</h4>
+                                    <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-1">Current CGPA</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="text-center p-3 border rounded-3xl">
+                                    <h4 class="font-black text-gray-800 m-0">94.5%</h4>
+                                    <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-1">Attendance</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="text-center p-3 border rounded-3xl">
+                                    <h4 class="font-black text-gray-800 m-0">12</h4>
+                                    <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-1">Courses Passed</p>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="text-center p-3 border rounded-3xl bg-blue-50">
+                                    <h4 class="font-black text-blue-700 m-0">04</h4>
+                                    <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mt-1">Certifications</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="customAlert" class="alert alert-success shadow-2xl animate__animated fixed top-10 right-5 z-[2000] hidden" style="border-radius: 1rem;">
+        <div class="flex items-center gap-3 py-1">
+            <i class="fas fa-check-circle text-xl"></i>
+            <div><p id="alertMsg" class="font-black m-0 text-sm"></p></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const overlay = document.getElementById('overlay');
+            if (window.innerWidth <= 991) {
+                sidebar.classList.toggle('mobile-show');
+                overlay.classList.toggle('active');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 991) {
+                document.getElementById('sidebar').classList.remove('mobile-show');
+                document.getElementById('overlay').classList.remove('active');
+            }
+        });
+
+        function toggleTheme() {
+            const body = document.getElementById('body');
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('dark-mode');
+            icon.className = body.classList.contains('dark-mode') ? 'fas fa-sun' : 'fas fa-moon';
+            triggerPopup(body.classList.contains('dark-mode') ? 'Dark Mode Activated' : 'Light Mode Activated');
+        }
+
+        function triggerPopup(msg) {
+            const alert = document.getElementById('customAlert');
+            document.getElementById('alertMsg').innerText = msg;
+            alert.classList.remove('hidden', 'animate__fadeOutRight');
+            alert.classList.add('animate__slideInRight');
+            setTimeout(() => {
+                alert.classList.replace('animate__slideInRight', 'animate__fadeOutRight');
+                setTimeout(() => alert.classList.add('hidden'), 500);
+            }, 3000);
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else document.exitFullscreen();
+        }
+    </script>
+</body>
+</html>

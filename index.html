@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Campus CRM - Campus Management System</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Animate.css for advanced animations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #10b981;
+            --secondary-color: #0ea5e9;
+            --dark-color: #1e293b;
+            --light-color: #f8fafc;
+            --accent-color: #8b5cf6;
+            --hover-color: #059669;
+            --fee-color: #3b82f6;
+            --fee-light: #dbeafe;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+        
+        /* Header Styles */
+        .navbar {
+            background-color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 1rem 0;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+        
+        .navbar-brand i {
+            margin-right: 10px;
+            font-size: 2rem;
+        }
+        
+        .nav-link {
+            font-weight: 500;
+            margin: 0 0.5rem;
+            color: var(--dark-color);
+            transition: color 0.3s;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            color: var(--primary-color);
+        }
+        
+        .nav-link.active {
+            color: var(--primary-color);
+        }
+        
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 2px;
+        }
+        
+        .navbar-toggler {
+            border: none;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+            padding: 0.6rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--hover-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-fee {
+            background-color: var(--fee-color);
+            border: none;
+            padding: 0.6rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            color: white;
+            border-radius: 8px;
+        }
+        
+        .btn-fee:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, rgba(220, 252, 231, 0.9) 0%, rgba(209, 250, 229, 0.9) 100%);
+            padding: 6rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.15;
+            z-index: -1;
+        }
+        
+        .hero-content {
+            animation: fadeInUp 1s ease-out;
+        }
+        
+        .hero-title {
+            font-size: 3.2rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+        
+        .hero-title span {
+            color: var(--primary-color);
+        }
+        
+        .hero-description {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 2rem;
+            max-width: 600px;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .btn-secondary {
+            background-color: white;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 0.6rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .hero-image {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        /* Fees Section */
+        .fees-section {
+            background: linear-gradient(135deg,  rgb(153, 203, 153), rgb(166, 218, 166));
+            padding: 5rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .fees-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0) 70%);
+            border-radius: 50%;
+            z-index: 0;
+        }
+        
+        .fees-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .fees-title span {
+            color: var(--fee-color);
+        }
+        
+        .fees-subtitle {
+            color: #666;
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 3rem;
+        }
+        
+        .fee-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2.5rem;
+            height: 100%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .fee-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.2);
+            border-color: var(--fee-color);
+        }
+        
+        .fee-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, rgb(64, 178, 64), rgb(4, 90, 4));
+            transform: scaleX(0);
+            transition: transform 0.5s ease;
+            transform-origin: left;
+            z-index: 2;
+        }
+        
+        .fee-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .fee-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(14, 165, 233, 0.1));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+            color: var(--fee-color);
+            transition: all 0.4s;
+        }
+        
+        .fee-card:hover .fee-icon {
+            transform: rotateY(180deg) scale(1.1);
+            background: linear-gradient(135deg, var(--fee-color), var(--secondary-color));
+            color: white;
+        }
+        
+        .fee-card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+        }
+        
+        .fee-list {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 1.5rem;
+        }
+        
+        .fee-list li {
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .fee-list i {
+            color: var(--fee-color);
+            margin-right: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .payment-methods {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .payment-method {
+            width: 50px;
+            height: 30px;
+            background: white;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .payment-method:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Fee Payment Process */
+        .process-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+        
+        .process-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 25px;
+            top: 50px;
+            width: 2px;
+            height: 60px;
+            background: linear-gradient(to bottom, var(--fee-color), transparent);
+            z-index: 0;
+        }
+        
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: var(--fee-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin-right: 1.5rem;
+            flex-shrink: 0;
+            z-index: 1;
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+            transition: all 0.3s;
+        }
+        
+        .process-step:hover .step-number {
+            transform: scale(1.1) rotate(10deg);
+            background: linear-gradient(135deg, var(--fee-color), var(--secondary-color));
+        }
+        
+        .step-content h4 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+        
+        /* Fee Calculator */
+        .fee-calculator {
+            background: white;
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            margin-top: 2rem;
+            border: 2px solid var(--fee-light);
+            transition: all 0.3s;
+        }
+        
+        .fee-calculator:hover {
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.15);
+            transform: translateY(-5px);
+        }
+        
+        .calculator-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+        }
+        
+        .calculator-title i {
+            color: var(--fee-color);
+            margin-right: 10px;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-select, .form-control {
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0.75rem;
+            transition: all 0.3s;
+        }
+        
+        .form-select:focus, .form-control:focus {
+            border-color: var(--fee-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .total-fee {
+            background: var(--fee-light);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            text-align: center;
+            border: 2px dashed var(--fee-color);
+        }
+        
+        .total-fee h5 {
+            font-size: 1rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+        }
+        
+        .total-fee h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--fee-color);
+        }
+        
+        /* Popup Modal */
+        .popup-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s;
+        }
+        
+        .popup-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .popup-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            transform: translateY(-50px) scale(0.9);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .popup-modal.active .popup-content {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+        
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .popup-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--fee-color);
+            display: flex;
+            align-items: center;
+        }
+        
+        .popup-title i {
+            margin-right: 10px;
+        }
+        
+        .close-popup {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .close-popup:hover {
+            color: var(--dark-color);
+            transform: rotate(90deg);
+        }
+        
+        .popup-body {
+            margin-bottom: 1.5rem;
+        }
+        
+        .popup-body p {
+            margin-bottom: 1rem;
+            color: #555;
+        }
+        
+        /* Sections Common Styles */
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .section-title span {
+            color: var(--primary-color);
+        }
+        
+        .section-subtitle {
+            color: #666;
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 3rem;
+        }
+        
+        .section-padding {
+            padding: 5rem 0;
+        }
+        
+        /* Features Section */
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            height: 100%;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+            transition: all 0.4s ease;
+            border: 1px solid #f0f0f0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(16, 185, 129, 0.15);
+            border-color: var(--primary-color);
+        }
+        
+        .feature-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+            transform-origin: left;
+        }
+        
+        .feature-card:hover::after {
+            transform: scaleX(1);
+        }
+        
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(14, 165, 233, 0.1));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            transition: all 0.3s;
+        }
+        
+        .feature-card:hover .feature-icon {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+        
+        .feature-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+        }
+        
+        /* Footer */
+        .footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 4rem 0 2rem;
+        }
+        
+        .footer-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: white;
+        }
+        
+        .footer-links {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+        
+        .footer-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: var(--primary-color);
+        }
+        
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .social-icon:hover {
+            background: var(--primary-color);
+            transform: translateY(-3px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(59, 130, 246, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+            }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .hero-buttons .btn {
+                width: 100%;
+            }
+            
+            .section-title, .fees-title {
+                font-size: 2rem;
+            }
+            
+            .process-step:not(:last-child)::after {
+                display: none;
+            }
+            
+            .process-step {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .step-number {
+                margin-right: 0;
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 1️⃣ Header / Navigation Bar -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-graduation-cap"></i> CampusCRM
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#fees">Pay Fees</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#modules">Modules</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#testimonials">Users</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Contact</a>
+                    </li>
+                </ul>
+                <div class="d-flex ms-lg-3 mt-3 mt-lg-0">
+                    <a href="register.html" class="btn btn-primary">Register</a></div>
+                <div class="d-flex ms-lg-3 mt-3 mt-lg-0"></div>
+                    <a href="login.html" class="btn btn-primary">Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 2️⃣ Hero Section -->
+    <section class="hero-section" id="home">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 hero-content">
+                    <h1 class="hero-title">Manage Your Campus <span>Smartly & Efficiently</span></h1>
+                    <p class="hero-description">
+                        Digital Campus CRM is a comprehensive management system designed to streamline campus operations, 
+                        from student analytics to staff management, all in one powerful platform.
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="#" class="btn btn-primary">Get Started Free</a>
+                        <a href="#features" class="btn btn-secondary">View Features</a>
+                    </div>
+                    <div class="mt-4">
+                        <p class="mb-1"><i class="fas fa-check-circle text-success me-2"></i> All-in-one campus management solution</p>
+                        <p class="mb-1"><i class="fas fa-check-circle text-success me-2"></i> Real-time analytics & reporting</p>
+                        <p class="mb-1"><i class="fas fa-check-circle text-success me-2"></i> Secure & scalable platform</p>
+                    </div>
+                </div>
+                <div class="col-lg-6 mt-5 mt-lg-0">
+                    <div class="hero-image text-center">
+                        <img src="index2.jpeg" 
+                             alt="Campus Management Dashboard" class="img-fluid rounded-3 shadow-lg">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3️⃣ About / Overview Section -->
+    <section class="section-padding" id="about">
+        <div class="container">
+            <h2 class="section-title">About <span>Digital Campus CRM</span></h2>
+            <p class="section-subtitle">
+                A comprehensive platform designed to transform how educational institutions manage their operations, 
+                resources, and stakeholders.
+            </p>
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-university"></i>
+                        </div>
+                        <h4 class="feature-title">What It Is</h4>
+                        <p>Digital Campus CRM is an all-in-one campus management system that integrates administration, academics, finance, and communication into a single platform.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <h4 class="feature-title">Why It's Needed</h4>
+                        <p>Traditional campus management methods are fragmented and inefficient. Our platform centralizes all operations, saving time and reducing errors.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h4 class="feature-title">Who Can Use It</h4>
+                        <p>Principals, HODs, Faculty, Administrative Staff, Students, and Parents - all campus stakeholders benefit from streamlined workflows.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4️⃣ Key Features Section -->
+    <section class="section-padding bg-light" id="features">
+        <div class="container">
+            <h2 class="section-title">Key <span>Features</span></h2>
+            <p class="section-subtitle">
+                Explore the powerful features that make Digital Campus CRM the ultimate solution for campus management.
+            </p>
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4 class="feature-title">Principal Dashboard</h4>
+                        <p>Real-time snapshot of institution health with KPIs, enrollment data, financial summaries, and alerts.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <h4 class="feature-title">Staff Management</h4>
+                        <p>Comprehensive staff directory, attendance tracking, performance reviews, and workload management.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <h4 class="feature-title">Student Analytics</h4>
+                        <p>In-depth data visualization of student performance, behavior, demographics, and retention prediction.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-file-contract"></i>
+                        </div>
+                        <h4 class="feature-title">Reports & Audits</h4>
+                        <p>Centralized hub for generating, storing, and reviewing all official institutional reports and system audits.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h4 class="feature-title">Announcements & Approvals</h4>
+                        <p>Streamlined campus-wide communication and approval workflows for leave, budget, and event requests.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <h4 class="feature-title">System Settings</h4>
+                        <p>Centralized control for user roles, academic calendar, integrations, branding, and data policies.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 🆕 Fees Section (Replacing "Ready to Transform Your Campus Management" section) -->
+    <section class="fees-section" id="fees">
+        <div class="container">
+            <h2 class="fees-title">Easy & Secure <span>Fee Payment</span></h2>
+            <p class="fees-subtitle">
+                Pay your college fees online with our secure, fast, and convenient payment system. Multiple payment options available.
+            </p>
+            
+            <div class="row mb-5">
+                <div class="col-lg-4 mb-4">
+                    <div class="fee-card animate__animated">
+                        <div class="fee-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h4 class="fee-card-title">Secure Payments</h4>
+                        <p>All transactions are encrypted with 256-bit SSL security. Your financial data is completely protected.</p>
+                        <ul class="fee-list">
+                            <li><i class="fas fa-check"></i> Bank-level security</li>
+                            <li><i class="fas fa-check"></i> PCI DSS compliant</li>
+                            <li><i class="fas fa-check"></i> Data encryption</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="fee-card animate__animated">
+                        <div class="fee-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <h4 class="fee-card-title">Instant Processing</h4>
+                        <p>Payments are processed instantly with real-time confirmation. Get your receipt immediately after payment.</p>
+                        <ul class="fee-list">
+                            <li><i class="fas fa-check"></i> Instant confirmation</li>
+                            <li><i class="fas fa-check"></i> Auto-receipt generation</li>
+                            <li><i class="fas fa-check"></i> Real-time status update</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="fee-card animate__animated">
+                        <div class="fee-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h4 class="fee-card-title">Multiple Payment Options</h4>
+                        <p>Choose from various payment methods including credit/debit cards, net banking, UPI, and wallets.</p>
+                        <ul class="fee-list">
+                            <li><i class="fas fa-check"></i> Credit/Debit Cards</li>
+                            <li><i class="fas fa-check"></i> Net Banking</li>
+                            <li><i class="fas fa-check"></i> UPI & Digital Wallets</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <h3 class="mb-4">Simple Fee Payment Process</h3>
+                    <div class="process-step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h4>Login to Student Portal</h4>
+                            <p>Access your student account using your credentials.</p>
+                        </div>
+                    </div>
+                    <div class="process-step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h4>View Fee Statement</h4>
+                            <p>Check your current dues, due date, and fee breakdown.</p>
+                        </div>
+                    </div>
+                    <div class="process-step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h4>Select Payment Method</h4>
+                            <p>Choose your preferred payment option from secure alternatives.</p>
+                        </div>
+                    </div>
+                    <div class="process-step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <h4>Complete Payment</h4>
+                            <p>Make payment and receive instant confirmation & receipt.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="payment-methods mt-4">
+                        <div class="payment-method">
+                            <i class="fab fa-cc-visa text-primary"></i>
+                        </div>
+                        <div class="payment-method">
+                            <i class="fab fa-cc-mastercard text-danger"></i>
+                        </div>
+                        <div class="payment-method">
+                            <i class="fab fa-cc-amex text-info"></i>
+                        </div>
+                        <div class="payment-method">
+                            <i class="fas fa-university text-success"></i>
+                        </div>
+                        <div class="payment-method">
+                            <i class="fas fa-mobile-alt text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6">
+                    <div class="fee-calculator">
+                        <h4 class="calculator-title"><i class="fas fa-calculator"></i> Fee Calculator</h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Program</label>
+                                <select class="form-select" id="programSelect">
+                                    <option value="btech">B.Tech</option>
+                                    <option value="mtech">M.Tech</option>
+                                    <option value="mba">MBA</option>
+                                    <option value="bsc">B.Sc</option>
+                                    <option value="msc">M.Sc</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Year/Semester</label>
+                                <select class="form-select" id="semesterSelect">
+                                    <option value="1">Year 1 / Semester 1</option>
+                                    <option value="2">Year 1 / Semester 2</option>
+                                    <option value="3">Year 2 / Semester 3</option>
+                                    <option value="4">Year 2 / Semester 4</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Hostel Facility</label>
+                                <select class="form-select" id="hostelSelect">
+                                    <option value="no">No Hostel</option>
+                                    <option value="single">Single Room</option>
+                                    <option value="double">Double Sharing</option>
+                                    <option value="triple">Triple Sharing</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Transport Facility</label>
+                                <select class="form-select" id="transportSelect">
+                                    <option value="no">No Transport</option>
+                                    <option value="college">College Bus</option>
+                                    <option value="public">Public Transport Pass</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="total-fee">
+                            <h5>Total Fees Payable</h5>
+                            <h3 id="totalFee">₹ 85,500</h3>
+                            <p class="mt-2 text-muted">(Inclusive of all taxes)</p>
+                        </div>
+                        <div class="d-grid mt-3">
+                            <button class="btn btn-fee" id="calculateFeeBtn">
+                                <i class="fas fa-calculator me-2"></i>Calculate Fee
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <img src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" 
+                             alt="Online Fee Payment" class="img-fluid rounded-3 shadow">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7️⃣ Modules / Screens Preview Section -->
+    <section class="section-padding" id="modules">
+        <div class="container">
+            <h2 class="section-title">System <span>Modules</span></h2>
+            <p class="section-subtitle">
+                Explore the comprehensive modules designed for every campus stakeholder.
+            </p>
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="module-card">
+                        <div class="module-image">
+                            <i class="fas fa-tachometer-alt"></i>
+                        </div>
+                        <div class="module-content">
+                            <h4 class="module-title">Principal Panel</h4>
+                            <p>Dashboard with KPIs, staff management, student analytics, reports, and system settings.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="module-card">
+                        <div class="module-image">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+                        <div class="module-content">
+                            <h4 class="module-title">HOD Panel</h4>
+                            <p>Department-focused dashboard, staff/student management, course/curriculum, and timetables.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="module-card">
+                        <div class="module-image">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div class="module-content">
+                            <h4 class="module-title">Staff Panel</h4>
+                            <p>Class management, attendance, grade entry, timetable, leave management, and student portfolios.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="module-card">
+                        <div class="module-image">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div class="module-content">
+                            <h4 class="module-title">Student Panel</h4>
+                            <p>Personal dashboard, course materials, attendance, grades, timetable, fee status, and library access.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="module-card">
+                        <div class="module-image">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                        <div class="module-content">
+                            <h4 class="module-title">Admin Panel</h4>
+                            <p>Fee management, admissions, payroll, inventory, vendor management, and document generation.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="module-card">
+                        <div class="module-image">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="module-content">
+                            <h4 class="module-title">Library Panel</h4>
+                            <p>Book inventory, issue/return system, patron management, acquisition requests, and e-resources.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8️⃣ Testimonials / Use Case Section -->
+    <section class="section-padding bg-light" id="testimonials">
+        <div class="container">
+            <h2 class="section-title">Who <span>Uses It</span></h2>
+            <p class="section-subtitle">
+                Digital Campus CRM serves a wide range of educational institutions and stakeholders.
+            </p>
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"Digital Campus CRM transformed how we manage our college. The Principal Dashboard gives me real-time insights I never had before."</p>
+                        <div class="d-flex align-items-center">
+                            <div>
+                                <h5 class="mb-0">Dr. Sarah Johnson</h5>
+                                <small class="text-muted">Principal, Greenfield College</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"As an HOD, the department management features have streamlined our operations significantly. Course scheduling is now effortless."</p>
+                        <div class="d-flex align-items-center">
+                            <div>
+                                <h5 class="mb-0">Prof. Michael Chen</h5>
+                                <small class="text-muted">Head of Computer Science</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"The fee payment system is incredibly convenient. Students can pay anytime, anywhere, and we get instant notifications."</p>
+                        <div class="d-flex align-items-center">
+                            <div>
+                                <h5 class="mb-0">Ms. Priya Sharma</h5>
+                                <small class="text-muted">Finance Administrator</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-md-3 col-6 text-center mb-3">
+                    <div class="p-3 border rounded bg-white">
+                        <i class="fas fa-university fa-2x text-primary mb-2"></i>
+                        <h5>Universities</h5>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 text-center mb-3">
+                    <div class="p-3 border rounded bg-white">
+                        <i class="fas fa-school fa-2x text-primary mb-2"></i>
+                        <h5>Colleges</h5>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 text-center mb-3">
+                    <div class="p-3 border rounded bg-white">
+                        <i class="fas fa-graduation-cap fa-2x text-primary mb-2"></i>
+                        <h5>Schools</h5>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 text-center mb-3">
+                    <div class="p-3 border rounded bg-white">
+                        <i class="fas fa-book-reader fa-2x text-primary mb-2"></i>
+                        <h5>Training Institutes</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9️⃣ Call to Action (CTA) Section -->
+    <section class="cta-section" style="background: linear-gradient(135deg, var(--fee-color), var(--secondary-color));">
+        <div class="container">
+            <h2 class="cta-title">Start Paying Fees Online Today!</h2>
+            <p class="cta-description">
+                Experience the convenience of secure online fee payments. Fast, reliable, and hassle-free payment processing for students and parents.
+            </p>
+            <a href="#fees" class="btn btn-cta btn-lg">Pay Fees Now</a>
+            <p class="mt-3">Secure • Instant • Multiple Payment Options</p>
+        </div>
+    </section>
+
+    <!-- 🔟 Footer Section -->
+    <footer class="footer" id="contact">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <h3 class="footer-title">
+                        <i class="fas fa-graduation-cap me-2"></i>CampusCRM
+                    </h3>
+                    <p>Comprehensive campus management system designed to streamline operations, enhance communication, and provide data-driven insights for educational institutions.</p>
+                    <div class="social-icons">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h4 class="footer-title">Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#fees">Pay Fees</a></li>
+                        <li><a href="#testimonials">Testimonials</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h4 class="footer-title">Modules</h4>
+                    <ul class="footer-links">
+                        <li><a href="#modules">Principal Panel</a></li>
+                        <li><a href="#modules">HOD Panel</a></li>
+                        <li><a href="#modules">Staff Panel</a></li>
+                        <li><a href="#modules">Student Panel</a></li>
+                        <li><a href="#modules">Fee Management</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 mb-4">
+                    <h4 class="footer-title">Contact Us</h4>
+                    <ul class="footer-links">
+                        <li><i class="fas fa-map-marker-alt me-2"></i> 123 Education Street, Campus City</li>
+                        <li><i class="fas fa-phone me-2"></i> +1 (555) 123-4567</li>
+                        <li><i class="fas fa-envelope me-2"></i> info@campus-crm.com</li>
+                        <li><i class="fas fa-clock me-2"></i> Mon-Fri: 9:00 AM - 6:00 PM</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 Digital Campus CRM. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Advanced Popup Modal -->
+    <div class="popup-modal" id="feePopup">
+        <div class="popup-content">
+            <div class="popup-header">
+                <h3 class="popup-title"><i class="fas fa-credit-card"></i> Fee Payment</h3>
+                <button class="close-popup" id="closePopup">&times;</button>
+            </div>
+            <div class="popup-body">
+                <p>Welcome to the secure fee payment portal. Please login to your student account to proceed with the payment.</p>
+                <p>If you haven't registered yet, please contact your college administration to get your student credentials.</p>
+                <div class="alert alert-info mt-3">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Note:</strong> Fee payments are processed securely through our PCI-DSS compliant payment gateway.
+                </div>
+            </div>
+            <div class="popup-footer">
+                <div class="d-grid gap-2">
+                    <a href="#" class="btn btn-fee">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login to Pay Fees
+                    </a>
+                    <button class="btn btn-secondary" id="closePopupBtn">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.padding = '0.5rem 0';
+                navbar.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)';
+            } else {
+                navbar.style.padding = '1rem 0';
+                navbar.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.05)';
+            }
+            
+            // Update active nav link based on scroll position
+            updateActiveNavLink();
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Update active nav link
+        function updateActiveNavLink() {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            let currentSection = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                const sectionHeight = section.clientHeight;
+                if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+                    currentSection = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${currentSection}`) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        // Add animation to elements when they come into view
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate__animated', 'animate__fadeInUp');
+                }
+            });
+        }, observerOptions);
+
+        // Observe elements to animate
+        document.querySelectorAll('.feature-card, .step-card, .module-card, .testimonial-card, .fee-card').forEach((el) => {
+            observer.observe(el);
+        });
+
+        // Add hover effect to feature cards
+        document.querySelectorAll('.feature-card, .fee-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = this.classList.contains('fee-card') 
+                    ? 'translateY(-15px) scale(1.02)' 
+                    : 'translateY(-10px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Fee Calculator Functionality
+        const feeCalculator = {
+            baseFees: {
+                btech: 75000,
+                mtech: 85000,
+                mba: 90000,
+                bsc: 60000,
+                msc: 70000
+            },
+            
+            hostelFees: {
+                no: 0,
+                single: 25000,
+                double: 18000,
+                triple: 12000
+            },
+            
+            transportFees: {
+                no: 0,
+                college: 8000,
+                public: 5000
+            },
+            
+            calculateTotal: function() {
+                const program = document.getElementById('programSelect').value;
+                const semester = parseInt(document.getElementById('semesterSelect').value);
+                const hostel = document.getElementById('hostelSelect').value;
+                const transport = document.getElementById('transportSelect').value;
+                
+                // Base fee with semester adjustment (2% increase per semester)
+                let baseFee = this.baseFees[program];
+                if (semester > 2) {
+                    baseFee = baseFee * (1 + (0.02 * (semester - 2)));
+                }
+                
+                // Add hostel and transport fees
+                const total = baseFee + this.hostelFees[hostel] + this.transportFees[transport];
+                
+                // Format and display
+                document.getElementById('totalFee').textContent = `₹ ${total.toLocaleString('en-IN')}`;
+                
+                // Animate the total fee display
+                const totalElement = document.getElementById('totalFee');
+                totalElement.style.transform = 'scale(1.1)';
+                setTimeout(() => {
+                    totalElement.style.transform = 'scale(1)';
+                }, 300);
+                
+                return total;
+            }
+        };
+
+        // Initialize calculator
+        document.getElementById('calculateFeeBtn').addEventListener('click', function() {
+            feeCalculator.calculateTotal();
+            
+            // Add animation to button
+            this.classList.add('animate__animated', 'animate__pulse');
+            setTimeout(() => {
+                this.classList.remove('animate__animated', 'animate__pulse');
+            }, 1000);
+        });
+
+        // Popup Modal Functionality
+        const feePopup = document.getElementById('feePopup');
+        const payFeesBtn = document.getElementById('payFeesBtn');
+        const closePopup = document.getElementById('closePopup');
+        const closePopupBtn = document.getElementById('closePopupBtn');
+
+        // Open popup
+        payFeesBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            feePopup.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        // Close popup
+        function closePopupModal() {
+            feePopup.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        closePopup.addEventListener('click', closePopupModal);
+        closePopupBtn.addEventListener('click', closePopupModal);
+
+        // Close popup when clicking outside
+        feePopup.addEventListener('click', function(e) {
+            if (e.target === feePopup) {
+                closePopupModal();
+            }
+        });
+
+        // Close popup with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && feePopup.classList.contains('active')) {
+                closePopupModal();
+            }
+        });
+
+        // Initialize calculator on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            feeCalculator.calculateTotal();
+            
+            // Add hover effect to payment methods
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px) rotate(5deg)';
+                });
+                
+                method.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) rotate(0)';
+                });
+            });
+            
+            // Add animation to fee cards on load
+            setTimeout(() => {
+                document.querySelectorAll('.fee-card').forEach((card, index) => {
+                    card.style.animationDelay = `${index * 0.2}s`;
+                });
+            }, 500);
+        });
+
+        // Advanced hover effect for step numbers
+        document.querySelectorAll('.step-number').forEach(step => {
+            step.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.2) rotate(15deg)';
+            });
+            
+            step.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1) rotate(0)';
+            });
+        });
+    </script>
+</body>
+</html>
